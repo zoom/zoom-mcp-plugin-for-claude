@@ -82,21 +82,45 @@ and live app records. Discover the generic Zoom tools, then discover the app's A
 sources; an empty search for an app-specific tool or SQL executor does not establish
 that the app is unavailable. Neither is required for this route.
 
-**Retrieval patterns across connected apps**
+**Indexed content examples**
 
-| Requested information | Constraints to preserve in Ask's `query` |
+| Indexed source examples | Retrieval pattern to preserve in Ask's `query` |
 |---|---|
-| Documents, pages, articles, or files | Title, folder, space, site, bucket or object path, owner, dates, and requested content or link. Ask for the link even when the user says find, open, or list files. |
-| Messages or discussions | Channel, sender, participants, quoted text, time range, thread scope, oldest/newest ordering, and requested number of messages. |
-| Business records or related records | Object type, exact identifiers, requested fields, ownership, team or manager scope, status, and related-record scope. Do not expand a requested record type into all record types. |
-| Counts or grouped analysis | Population, grouping, dates, numeric thresholds, units, and requested fields. |
-| Explanations, summaries, or comparisons | Topic, named artifacts, evidence scope, and the requested question or comparison. |
+| Google Drive, OneDrive, SharePoint, Box | Find, summarize, or link indexed documents and files. Preserve title, folder or path, owner, date, and requested content or link. |
+| Confluence, Website (Web Crawler), S3 (S3 Blob) | Find or explain indexed pages, articles, and files. Preserve page title, space, site, bucket or object path when supplied. |
+| Salesforce, ServiceNow, Zendesk, Seismic, Workday | Retrieve knowledge articles, reports, and other indexed content, preserving the requested artifact and its context. An indexed document is not proof of current live record state. |
 
-These patterns describe retrieval intent, not a promise that every source supports
-every operation or has live data. Use capability metadata where provided and report
-unsupported operations from Ask's response. Indexed content does not establish the
-current state of a live record. A provider may supply indexed and live content;
-keep both on the same Ask route without requiring the user to choose a backend.
+**Live app/API examples**
+
+| Requested source | Retrieval pattern to preserve in Ask's `query` |
+|---|---|
+| Snowflake | Account counts by month and MRR band; payment amounts above a threshold in a quarter. Preserve grouping, dates, units, and requested fields. |
+| Slack | Exact messages, threads, counts, and links by channel, sender, date, or quoted text. Preserve oldest/newest ordering and requested number of messages. |
+| Salesforce | Agreement status, registration activities, subscriptions, and charges by exact ID. Preserve the requested object and related-record scope. |
+| ServiceNow | Policy or knowledge-article lookups and incident counts by priority and period. Do not expand incidents into all ticket types. |
+| Workday | Expense approvals, team time off, and employee records. Preserve ownership, team or manager scope, dates, and status constraints. |
+| SharePoint | A named document, its contents, or its link. Ask for the link even when the user says find, open, or list files. |
+| Airtable | Look up records or views. Preserve base, table, view, field names, and filters. |
+| Asana | Find tasks, projects, or milestones. Preserve project, assignee, due dates, and completion status. |
+| Calendly | Look up bookings, invitees, or event types. Preserve event type, invitee, date window, and time zone. |
+| Figma | Read design files, frames, or FigJam boards. Preserve the file URL or key and any named page, frame, or node. |
+| GitHub | Find repository content, issues, pull requests, commits, or workflow runs. Preserve owner, repository, branch, and record number when supplied. |
+| Gmail | Find messages or threads. Preserve sender, recipient, subject, labels, and date constraints. |
+| Google Drive | Find or read files and list folders. Preserve file type, folder or shared drive, owner, and dates. |
+| HubSpot | Look up deals, contacts, companies, or tickets. Preserve record type, exact identifiers, pipeline, stage, and requested associations. |
+| Jira | Find issues or sprint and project records. Preserve issue key, project, assignee, status, and time window. |
+| Linear | Find issues or projects. Preserve issue identifier, team, project, workflow state, and priority. |
+| Microsoft Teams | Find chat or channel messages. Preserve team, channel, participants, quoted text, and time range. |
+| Miro | Find boards or read frames and canvas items. Preserve board name or link, frame, and requested item types. |
+| Notion | Find pages or read databases and their records. Preserve workspace context, page or database name, and property names. |
+| Outlook | Find mail or calendar events. Preserve mailbox or calendar, sender or organizer, subject, date window, and time zone. |
+| Pipedrive | Find deals, people, organizations, or activities. Preserve record identifiers, owner, pipeline or stage, and dates. |
+
+Both tables give examples. Use discovery to confirm availability and any operation
+metadata it provides. Indexed content does not establish the current state of a live
+record. When a provider supplies both indexed and live content, use the same Ask
+route for both.
+
 Source options may use connection-specific display names. Match discovery's `name`/`alias` options
 and submit the returned `name` unchanged, rather than hard-coding a provider name
 or internal index key. Do not assume live access from indexed availability alone.
