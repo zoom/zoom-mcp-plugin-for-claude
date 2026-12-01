@@ -21,7 +21,7 @@ This skill is the entry point for Zoom requests in this plugin. Decide what the 
 |---|---|
 | Find, list, count or look up records, or ask a question about what the user discussed, decided, scheduled or was sent, using `search`, `search_describe_capabilities` or `ask`. This includes calendar reads, third-party apps, filters, paging, time zones and Ask errors. | Invoke the `zoom-search` skill (`zoom-plugin:zoom-search`) before calling those tools. |
 | Read one named recording, note, doc or sheet; create a doc or sheet; schedule, change or cancel a meeting; share or unshare a doc; control a live meeting. | Stay in this skill: "Pick the tool", "Common sequences" and "Writes". |
-| A request that does both, such as finding a meeting and then rescheduling it. | Use `zoom-search` to find it, then this skill's "Writes" to change it. |
+| A request that combines retrieval and a write, such as summarizing recent meetings in a new Zoom Doc. | Use `zoom-search` for the lookup or synthesis, then use this skill's "Pick the tool" and "Writes" to complete the requested action. |
 
 For anything search-related, refer to the `zoom-search` skill. Routing to a skill never expands what the user asked for and never authorizes a write.
 

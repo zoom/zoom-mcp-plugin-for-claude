@@ -9,6 +9,10 @@ This plugin continues [zoom/zoom-plugin-claude](https://github.com/zoom/zoom-plu
 - added the `zoom-workflows` skill and its `Workflow/` tree: build, test, deploy, list, inspect and turn off Zoom Workflows through the same server, with five shortcuts (`/zoom-plugin:zoom-workflows send meeting summary` and four more)
 - `zoom-flagship-mcp`, `zoom-search`, `.mcp.json` and `TOOLS.md` are unchanged
 
+## 2.0.4
+
+- send the read-only part of a combined request to Ask and use the appropriate Zoom tool for the requested write
+
 ## 2.0.3
 
 - prefer Ask for native Zoom and third-party retrieval, including record lookups, only when `search_describe_capabilities` with `tool=ask` returns boolean `has_ask_tool_permission: true`; otherwise fall back to Search only for native Zoom content
