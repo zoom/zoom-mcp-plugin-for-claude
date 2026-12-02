@@ -107,7 +107,7 @@ may use connection-specific display names. Match discovery's `name`/`alias` opti
 and submit the returned `name` unchanged, rather than hard-coding a provider name
 or internal index key. Do not assume live access from indexed availability alone.
 Keep identifiers literal, including leading zeros. Put the
-complete task and its constraints in `query`; do not convert business predicates
+complete read-only task and its constraints in `query`; do not convert business predicates
 into invented Search filters or SQL.
 
 1. Discover with `tool=ask`, match the user's app against each entry's `name` and
@@ -116,7 +116,7 @@ into invented Search filters or SQL.
 
    ```json
    {
-     "query": "<complete task, including identifiers and constraints>",
+     "query": "<read-only task, including identifiers and constraints>",
      "datasources": [{"datasource": "third_party_apps", "source": ["<discovered name>"]}]
    }
    ```
@@ -210,11 +210,16 @@ omitted scope includes `zoom_chat_message`, which ignores `page_size`.
 
 ## 6. `ask` answers
 
-- Copy a self-contained user request into Ask's `query` verbatim, excluding the skill
+- Copy a self-contained, read-only request into Ask's `query` verbatim, excluding the skill
   invocation. Do not paraphrase, translate or append questions, fields, summaries or
   filters. Resolve only genuine references with verified context, retaining original
   dates, constraints and requested output on every call. Pinning a candidate with
   Search does not authorize adding questions about decisions, owners or next steps.
+- For a request that also asks for a write or another action, send only the lookup
+  or synthesis needed for that action in `query`, preserving the user's read scope
+  and content requirements. Use `zoom-flagship-mcp` for the requested action.
+  For "Summarize my recent meetings in a new Zoom Doc", send "Summarize my recent
+  meetings" to Ask and pass the result to the Zoom Doc creation tool.
 - `ask` grows with its citation count; scope it when the evidence scope is known
   and supported by discovery. Keep a broad question unscoped rather than inventing
   a scope just to reduce citations.
