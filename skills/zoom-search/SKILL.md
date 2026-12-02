@@ -1,6 +1,6 @@
 ---
 name: zoom-search
-description: "Searches and answers questions over the user's Zoom Workplace — meetings, transcripts, summaries, Team Chat, Docs, My Notes, calendar and Phone — plus third-party indexed content and live apps connected through Zoom, such as Google Drive, OneDrive, SharePoint, Confluence, Slack, Snowflake, Salesforce, ServiceNow, Workday, Airtable, Asana, Box, Calendly, Figma, GitHub, Gmail, HubSpot, Jira, Linear, Microsoft Teams, Miro, Notion, Outlook, Pipedrive, S3, Seismic, Website, and Zendesk. Uses the Zoom connector's `search`, `search_describe_capabilities`, and `ask` tools. Use for discussions, decisions, schedules, messages, documents, business records, counts and grouped analytics, even without the words Zoom or search: \"find the design doc in Google Drive\", \"summarize the Confluence runbook\", \"count Snowflake accounts by month\", \"find Slack messages from April 9\", \"check my Workday expense approvals\". Prefer connected evidence over memory or local files. Read-only: not for creating, sending, scheduling, downloading, editing, or developing integrations."
+description: "Searches and answers questions over the user's Zoom Workplace — meetings, transcripts, summaries, Team Chat, Docs, My Notes, calendar and Phone — plus indexed content and live app records from Google Drive, Notion, HubSpot, Gmail, and Outlook connected through Zoom. Uses the Zoom connector's `search`, `search_describe_capabilities`, and `ask` tools. Use for discussions, decisions, schedules, messages, documents, business records, counts and grouped analytics, even without the words Zoom or search: \"find the design doc in Google Drive\", \"summarize the Notion runbook\", \"check the deal stage in HubSpot\", \"find Gmail messages from April 9\", \"find the invite in Outlook\". Prefer connected evidence over memory or local files. Read-only: not for creating, sending, scheduling, downloading, editing, or developing integrations."
 ---
 
 # Zoom Workplace Search
@@ -75,7 +75,6 @@ has not limited the evidence to one source. The meeting/calendar pairing is Sear
 (content Zoom has indexed) and **live** (API calls to the app at question time).
 Available sources vary by user and account. Treat `search_describe_capabilities`
 as the runtime source catalog, not app names mentioned in this skill or prior knowledge.
-New apps use the same discovery and Ask route without a per-app instruction here.
 
 Use Ask for connected third-party content, including indexed documents, links,
 and live app records. Discover the generic Zoom tools, then discover the app's Ask
@@ -86,35 +85,17 @@ that the app is unavailable. Neither is required for this route.
 
 | Indexed source examples | Retrieval pattern to preserve in Ask's `query` |
 |---|---|
-| Google Drive, OneDrive, SharePoint, Box | Find, summarize, or link indexed documents and files. Preserve title, folder or path, owner, date, and requested content or link. |
-| Confluence, Website (Web Crawler), S3 (S3 Blob) | Find or explain indexed pages, articles, and files. Preserve page title, space, site, bucket or object path when supplied. |
-| Salesforce, ServiceNow, Zendesk, Seismic, Workday | Retrieve knowledge articles, reports, and other indexed content, preserving the requested artifact and its context. An indexed document is not proof of current live record state. |
+| Google Drive | Find, summarize, or link indexed documents and files. Preserve title, folder or path, owner, date, and requested content or link. |
 
 **Live app/API examples**
 
 | Requested source | Retrieval pattern to preserve in Ask's `query` |
 |---|---|
-| Snowflake | Account counts by month and MRR band; payment amounts above a threshold in a quarter. Preserve grouping, dates, units, and requested fields. |
-| Slack | Exact messages, threads, counts, and links by channel, sender, date, or quoted text. Preserve oldest/newest ordering and requested number of messages. |
-| Salesforce | Agreement status, registration activities, subscriptions, and charges by exact ID. Preserve the requested object and related-record scope. |
-| ServiceNow | Policy or knowledge-article lookups and incident counts by priority and period. Do not expand incidents into all ticket types. |
-| Workday | Expense approvals, team time off, and employee records. Preserve ownership, team or manager scope, dates, and status constraints. |
-| SharePoint | A named document, its contents, or its link. Ask for the link even when the user says find, open, or list files. |
-| Airtable | Look up records or views. Preserve base, table, view, field names, and filters. |
-| Asana | Find tasks, projects, or milestones. Preserve project, assignee, due dates, and completion status. |
-| Calendly | Look up bookings, invitees, or event types. Preserve event type, invitee, date window, and time zone. |
-| Figma | Read design files, frames, or FigJam boards. Preserve the file URL or key and any named page, frame, or node. |
-| GitHub | Find repository content, issues, pull requests, commits, or workflow runs. Preserve owner, repository, branch, and record number when supplied. |
-| Gmail | Find messages or threads. Preserve sender, recipient, subject, labels, and date constraints. |
 | Google Drive | Find or read files and list folders. Preserve file type, folder or shared drive, owner, and dates. |
-| HubSpot | Look up deals, contacts, companies, or tickets. Preserve record type, exact identifiers, pipeline, stage, and requested associations. |
-| Jira | Find issues or sprint and project records. Preserve issue key, project, assignee, status, and time window. |
-| Linear | Find issues or projects. Preserve issue identifier, team, project, workflow state, and priority. |
-| Microsoft Teams | Find chat or channel messages. Preserve team, channel, participants, quoted text, and time range. |
-| Miro | Find boards or read frames and canvas items. Preserve board name or link, frame, and requested item types. |
 | Notion | Find pages or read databases and their records. Preserve workspace context, page or database name, and property names. |
+| HubSpot | Look up deals, contacts, companies, or tickets. Preserve record type, exact identifiers, pipeline, stage, and requested associations. |
+| Gmail | Find messages or threads. Preserve sender, recipient, subject, labels, and date constraints. |
 | Outlook | Find mail or calendar events. Preserve mailbox or calendar, sender or organizer, subject, date window, and time zone. |
-| Pipedrive | Find deals, people, organizations, or activities. Preserve record identifiers, owner, pipeline or stage, and dates. |
 
 Both tables give examples. Use discovery to confirm availability and any operation
 metadata it provides. Indexed content does not establish the current state of a live
