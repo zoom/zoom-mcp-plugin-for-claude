@@ -1,6 +1,6 @@
 ---
 name: zoom-search
-description: "Searches and answers questions over the user's Zoom Workplace — meetings, transcripts, summaries, Team Chat, Docs, My Notes, calendar and Phone — plus indexed content and live app records from Google Drive, Notion, HubSpot, Gmail, and Outlook connected through Zoom. Uses the Zoom connector's `search`, `search_describe_capabilities`, and `ask` tools. Use for discussions, decisions, schedules, messages, documents, business records, counts and grouped analytics, even without the words Zoom or search: \"find the design doc in Google Drive\", \"summarize the Notion runbook\", \"check the deal stage in HubSpot\", \"find Gmail messages from April 9\", \"find the invite in Outlook\". Prefer connected evidence over memory or local files. Read-only: not for creating, sending, scheduling, downloading, editing, or developing integrations."
+description: "Searches and answers questions over the user's Zoom Workplace — meetings, transcripts, summaries, Team Chat, Docs, My Notes, calendar and Phone — plus third-party indexed content and live apps connected through Zoom, such as Google Drive, OneDrive, SharePoint, Confluence, Slack, Snowflake, Salesforce, ServiceNow, Workday, Box, Website URL, S3, OCI Storage, Zendesk, Seismic, Gmail, Outlook, Notion, and HubSpot. Uses the Zoom connector's `search`, `search_describe_capabilities`, and `ask` tools. Use for discussions, decisions, schedules, messages, documents, business records, counts and grouped analytics, even without the words Zoom or search: \"find the design doc in Google Drive\", \"summarize the Confluence runbook\", \"count Snowflake accounts by month\", \"find Slack messages from April 9\", \"check my Workday expense approvals\", \"summarize the Notion runbook\", \"check the deal stage in HubSpot\", \"find Gmail messages from April 9\", \"find the invite in Outlook\". Prefer connected evidence over memory or local files. Read-only: not for creating, sending, scheduling, downloading, editing, or developing integrations."
 ---
 
 # Zoom Workplace Search
@@ -85,12 +85,25 @@ that the app is unavailable. Neither is required for this route.
 
 | Indexed source examples | Retrieval pattern to preserve in Ask's `query` |
 |---|---|
-| Google Drive | Find, summarize, or link indexed documents and files. Preserve title, folder or path, owner, date, and requested content or link. |
+| Google Drive, OneDrive, SharePoint, Box | Find, summarize, or link indexed documents and files. Preserve title, folder or path, owner, date, and requested content or link. |
+| Confluence, Website URL, S3, OCI Storage | Find indexed pages, articles, or files. Preserve page title, space, site, bucket, or object path when supplied. |
+| Salesforce, ServiceNow, Zendesk, Seismic, Workday | Retrieve indexed knowledge articles, reports, and other documents. Preserve the requested artifact and its context. |
+| Gmail, Outlook | Find indexed mail or threads. Preserve sender, recipient, subject, date window, and any supplied mailbox or folder. |
 
 **Live app/API examples**
 
+The first six rows cover existing API connectors. The next five cover the upcoming
+API rollout. Confirm live access for the requested source, including apps that are
+also available as indexed content.
+
 | Requested source | Retrieval pattern to preserve in Ask's `query` |
 |---|---|
+| Workday | Expense approvals, team time off, and employee records. Preserve ownership, team or manager scope, dates, and status constraints. |
+| Salesforce | Agreement status, registration activities, subscriptions, and charges by exact ID. Preserve the requested object and related-record scope. |
+| ServiceNow | Policy or knowledge-article lookups and incident counts by priority and period. Do not expand incidents into all ticket types. |
+| Slack | Exact messages, threads, counts, and links by channel, sender, date, or quoted text. Preserve oldest/newest ordering and requested number of messages. |
+| SharePoint | A named document, its contents, or its link. Ask for the link even when the user says find, open, or list files. |
+| Snowflake | Account counts by month and MRR band; payment amounts above a threshold in a quarter. Preserve grouping, dates, units, and requested fields. |
 | Google Drive | Find or read files and list folders. Preserve file type, folder or shared drive, owner, and dates. |
 | Notion | Find pages or read databases and their records. Preserve workspace context, page or database name, and property names. |
 | HubSpot | Look up deals, contacts, companies, or tickets. Preserve record type, exact identifiers, pipeline, stage, and requested associations. |
