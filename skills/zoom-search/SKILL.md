@@ -1,6 +1,6 @@
 ---
 name: zoom-search
-description: "Searches and answers questions over the user's Zoom Workplace — meetings, transcripts, summaries, Team Chat, Docs, My Notes, calendar and Phone — plus third-party indexed content and live apps connected through Zoom, such as Google Drive, OneDrive, SharePoint, Confluence, Slack, Snowflake, Salesforce, ServiceNow, Workday, Box, Website URL, S3, OCI Storage, Zendesk, Seismic, Gmail, Outlook, Notion, and HubSpot. Uses the Zoom connector's `search`, `search_describe_capabilities`, and `ask` tools. Use for discussions, decisions, schedules, messages, documents, business records, counts and grouped analytics, even without the words Zoom or search: \"find the design doc in Google Drive\", \"summarize the Confluence runbook\", \"count Snowflake accounts by month\", \"find Slack messages from April 9\", \"check my Workday expense approvals\", \"summarize the Notion runbook\", \"check the deal stage in HubSpot\", \"find Gmail messages from April 9\", \"find the invite in Outlook\". Prefer connected evidence over memory or local files. Read-only: not for creating, sending, scheduling, downloading, editing, or developing integrations."
+description: "Searches and answers questions over the user's Zoom Workplace — meetings, transcripts, summaries, Team Chat, Docs, My Notes, calendar and Phone — plus third-party indexed content and live apps connected through Zoom, such as Google Drive, OneDrive, SharePoint, Confluence, Slack, Snowflake, Salesforce, ServiceNow, Workday, Box, Website URL, S3, Zendesk, Seismic, Gmail, Outlook, Notion, and HubSpot. Uses the Zoom connector's `search`, `search_describe_capabilities`, and `ask` tools. Use for discussions, decisions, schedules, messages, documents, business records, counts and grouped analytics, even without the words Zoom or search: \"find the design doc in Google Drive\", \"summarize the Confluence runbook\", \"count Snowflake accounts by month\", \"find Slack messages from April 9\", \"check my Workday expense approvals\", \"summarize the Notion runbook\", \"check the deal stage in HubSpot\", \"find Gmail messages from April 9\", \"find the invite in Outlook\". Prefer connected evidence over memory or local files. Read-only: not for creating, sending, scheduling, downloading, editing, or developing integrations."
 ---
 
 # Zoom Workplace Search
@@ -86,7 +86,7 @@ that the app is unavailable. Neither is required for this route.
 | Indexed source examples | Retrieval pattern to preserve in Ask's `query` |
 |---|---|
 | Google Drive, OneDrive, SharePoint, Box | Find, summarize, or link indexed documents and files. Preserve title, folder or path, owner, date, and requested content or link. |
-| Confluence, Website URL, S3, OCI Storage | Find indexed pages, articles, or files. Preserve page title, space, site, bucket, or object path when supplied. |
+| Confluence, Website URL, S3 | Find indexed pages, articles, or files. Preserve page title, space, site, bucket, or object path when supplied. |
 | Salesforce, ServiceNow, Zendesk, Seismic, Workday | Retrieve indexed knowledge articles, reports, and other documents. Preserve the requested artifact and its context. |
 | Gmail, Outlook | Find indexed mail or threads. Preserve sender, recipient, subject, date window, and any supplied mailbox or folder. |
 
