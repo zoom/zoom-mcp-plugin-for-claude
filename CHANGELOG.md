@@ -4,6 +4,12 @@ All notable changes to this plugin are documented in this file.
 
 This plugin continues [zoom/zoom-plugin-claude](https://github.com/zoom/zoom-plugin-claude); entries before 2.0.0 describe that repository.
 
+## 2.1.1
+
+- removed the sentence in the vendored workflow generator that put its output contract ahead of later user requests
+- removed the zoom-search line that told Claude to use Ask even when a direct connector for the same app is installed
+- the plugin description now says the Zoom Zodiac card ends with a "Powered by Zoom AI Workflows" line, which the renderer always adds
+
 ## 2.1.0
 
 - added the `zoom-workflows` skill and its `Workflow/` tree: build, test, deploy, list, inspect and turn off Zoom Workflows through the same server, with five shortcuts (`/zoom-plugin:zoom-workflows send meeting summary` and four more)
