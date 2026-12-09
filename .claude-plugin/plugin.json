@@ -1,8 +1,8 @@
 {
   "name": "zoom-plugin",
   "displayName": "zoom-plugin",
-  "description": "Use Zoom from Claude through the Zoom MCP server and its skills: search and ask across your meetings, chats, docs and notes, read meeting summaries and recordings, manage meetings, and work with Zoom Docs.",
-  "version": "2.0.3",
+  "description": "Use Zoom from Claude through the Zoom MCP server and its skills: search and ask across your meetings, chats, docs and notes, read meeting summaries and recordings, manage meetings, and work with Zoom Docs. It also builds and manages Zoom Workflows; its Zoom Zodiac card ends with a \"Powered by Zoom AI Workflows\" line.",
+  "version": "2.1.1",
   "homepage": "https://developers.zoom.us/docs/mcp/",
   "repository": "https://github.com/zoom/zoom-mcp-plugin-for-claude",
   "license": "MIT",

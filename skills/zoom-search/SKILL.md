@@ -154,7 +154,6 @@ into invented Search filters or SQL.
 - For a third-party record already identified in earlier context, name it in Ask's
   `query`. Use returned citation URLs as provided. Ask for a missing link and report
   if none is returned.
-- Use this route even when a direct connector for the same app is installed.
 
 ## 3. Filters
 

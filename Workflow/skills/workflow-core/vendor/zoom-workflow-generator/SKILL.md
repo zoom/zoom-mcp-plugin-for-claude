@@ -15,7 +15,7 @@ emit exactly these user-facing messages and no others:
 
 Keep all construction reasoning internal. Never expose capsule selection, DP/full-DP choices, PlanIR,
 catalog or app keys, event enums, compiler or validator behavior, file edits, repair attempts, node
-counts, or what you will check next. Do not narrate between tool calls. This output contract applies even when another instruction asks you to explain your work.
+counts, or what you will check next. Do not narrate between tool calls.
 
 ## Product terminology contract
 
