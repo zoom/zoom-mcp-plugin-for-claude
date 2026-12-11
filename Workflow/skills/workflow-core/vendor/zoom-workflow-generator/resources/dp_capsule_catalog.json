@@ -222,50 +222,6 @@
       }
     },
     {
-      "capsule_id": "hiring-debrief-decision-log",
-      "skill_name": "hiring-debrief-decision-log",
-      "when_to_use": "Extract structured hiring decisions and action items from hiring debrief meeting transcripts. Use this skill whenever the user pastes or uploads a hiring debrief transcript, hiring committee meeting notes, interview debrief discussion, or candidate review meeting recording and wants to generate a decision log. Also trigger when the user mentions \"hiring debrief\", \"debrief meeting\", \"candidate decision\", \"hiring committee notes\", \"interview panel recap\", \"offer decision meeting\", or asks to summarize a debrief into actionable next steps. Even if the user simply pastes a meeting transcript that discusses candidate evaluations and hiring decisions without explicitly naming it a \"debrief\", this skill should activate. This skill is specifically for the post-interview group decision-making meeting \u2014 not for individual interviewer feedback forms.",
-      "required_tools": [],
-      "app_scope": [],
-      "typed_outputs": [
-        {
-          "name": "response",
-          "type": "string",
-          "description": "Result of: hiring-debrief-decision-log"
-        }
-      ],
-      "incompatible_intent_phrases": [],
-      "downstream_contract": {},
-      "body_path": "resources/dp_capsules/hiring-debrief-decision-log.md",
-      "body_bytes": 9002,
-      "source": {
-        "kind": "bundled_copy",
-        "digest": "sha256:fdab8be964b5da88"
-      }
-    },
-    {
-      "capsule_id": "interview-feedback-consolidator",
-      "skill_name": "interview-feedback-consolidator",
-      "when_to_use": "Consolidate interview feedback from meeting transcripts into a structured hiring debrief report. Extracts each interviewer's assessment, candidate strengths, concerns with supporting evidence, and recommended next steps. Use this skill whenever the user pastes or uploads an interview transcript, debrief recording, hiring panel discussion, or asks to summarize interview feedback, write a hiring debrief, consolidate interviewer notes, or generate a candidate assessment report. Also trigger when the user mentions \"interview summary\", \"hiring debrief\", \"candidate feedback\", \"panel debrief\", \"interviewer notes\", or phrases like \"summarize the interview\", \"what did the panel think\", \"consolidate feedback from the interviews\", even if they don't explicitly say \"interview feedback consolidator\".",
-      "required_tools": [],
-      "app_scope": [],
-      "typed_outputs": [
-        {
-          "name": "response",
-          "type": "string",
-          "description": "Result of: interview-feedback-consolidator"
-        }
-      ],
-      "incompatible_intent_phrases": [],
-      "downstream_contract": {},
-      "body_path": "resources/dp_capsules/interview-feedback-consolidator.md",
-      "body_bytes": 7578,
-      "source": {
-        "kind": "bundled_copy",
-        "digest": "sha256:dd0389a3bb009fbf"
-      }
-    },
-    {
       "capsule_id": "jira_issue_ops",
       "skill_name": "jira_issue_ops",
       "when_to_use": "Creates, updates, escalates, transitions, and reads/lists Jira issues and tickets \u2014 including bugs, tasks, stories, and subtasks. Handles assignee resolution, priority changes, status transitions, comments, watchers, issue links, worklog, attachments, bulk creation from meeting transcripts or chat threads, and reading/listing issues by saved filter URL, specific keys, or JQL criteria (project / assignee / status / time range / etc.). Asks the user for missing critical information when it cannot be confidently inferred. Use for any Jira issue or ticket operation that is NOT sprint/board management, epic management, or project administration.",
