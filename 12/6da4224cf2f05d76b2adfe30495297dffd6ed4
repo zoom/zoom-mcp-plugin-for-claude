@@ -1,0 +1,19 @@
+.gitignore
+  s_2152cac2ac50ff::t_90b5c1a31ef790 2
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "126da4224cf2f05d76b2adfe30495297dffd6ed4",
+  "prompts": {},
+  "sessions": {
+    "s_2152cac2ac50ff": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1bfc6-adda-7742-a8de-b51ff5a46752",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Jamie Zhuang <jiahe.zhuang@zoom.us>"
+    }
+  }
+}
