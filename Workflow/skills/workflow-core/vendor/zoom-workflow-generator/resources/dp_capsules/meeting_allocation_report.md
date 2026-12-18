@@ -7,7 +7,6 @@ description:
   grounded recipient. Use for meeting-allocation analysis and periodic meeting reports.
 version: "1.0"
 required_tools:
-  - zm.meeting.meeting.get_meeting_summary
   - zm.connector_mcp.zm_gmail.gmail_send_email
 ---
 
