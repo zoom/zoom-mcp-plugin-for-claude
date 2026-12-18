@@ -2,7 +2,7 @@
 
 Use your own Zoom account from Claude Code. The plugin connects Claude to the Zoom MCP server, so you can ask in plain language and Claude searches, answers questions about and works with your meetings, recordings, notes and docs.
 
-It bundles one MCP server and three skills that teach Claude how to use it. It has no commands, agents or hooks.
+It bundles one MCP server and four skills that teach Claude how to use it. It has no commands, agents or hooks.
 
 ## Need developer skills?
 
@@ -32,14 +32,15 @@ Create a Zoom Doc with the action items from my last meeting.
 
 ## The skills
 
-Three skills teach Claude how to use the server. They are instructions only, and they only work while the Zoom MCP server below is connected. `zoom-search` is read-only; `zoom-flagship-mcp` also covers actions that change data, under its confirmation rules.
+Four skills teach Claude how to use Zoom. The fictional onboarding sample runs from bundled files. Account tasks use the Zoom MCP server below. `zoom-search` is read-only. `zoom-flagship-mcp` also covers actions that change data, under its confirmation rules.
 
 - [`zoom-flagship-mcp`](skills/zoom-flagship-mcp/SKILL.md) is the entry point. It routes all search and Ask work to `zoom-search` and handles named-item reads, doc and sheet creation, meeting changes, live meeting controls and doc collaborators itself. If `zoom-search` is unavailable, it reports search as unavailable; a write that needs a lookup requires an exact ID or link from the user. Its write rules say to resolve the exact target first and to confirm deletes, collaborator removals and in-meeting controls before running them.
+- [`zoom-onboarding`](skills/zoom-onboarding/SKILL.md) offers four choices when you ask “Help me get started with Zoom.” Start a meeting, schedule a meeting, recap your latest meeting, or explore a fictional sample.
 - [`zoom-search`](skills/zoom-search/SKILL.md) holds the detailed guidance for the three search tools (`search`, `search_describe_capabilities`, `ask`): datasources, filters, paging, third-party apps, time zones and `ask` errors. It prefers Ask when permission is confirmed, including native record lookups; native content falls back to Search when permission is unavailable, while third-party content requires Ask. Necessary native record-ID lookups still use Search. It can be discovered and loaded independently. `zoom-flagship-mcp` also routes search and Ask work to it.
 
 - [`zoom-workflows`](skills/zoom-workflows/SKILL.md) builds and runs Zoom Workflows through the same server. It is reached by its own description, not through `zoom-flagship-mcp`, and reads its procedures and templates from [`Workflow/`](Workflow). It needs Python 3.9 or later to compile a new custom workflow.
 
-In Claude Code they appear as `zoom-plugin:zoom-flagship-mcp`, `zoom-plugin:zoom-search` and `zoom-plugin:zoom-workflows`.
+In Claude Code they appear as `zoom-plugin:zoom-flagship-mcp`, `zoom-plugin:zoom-onboarding`, `zoom-plugin:zoom-search` and `zoom-plugin:zoom-workflows`.
 
 ## Install
 
@@ -95,6 +96,7 @@ Some tools change or delete things, such as `meeting_delete`, `meeting_update` a
 .claude-plugin/plugin.json   plugin manifest
 .mcp.json                    the Zoom MCP server
 skills/zoom-flagship-mcp/    entry-point skill: routes requests
+skills/zoom-onboarding/      four onboarding choices and the fictional sample
 skills/zoom-search/          Zoom's search skill with local Ask-first routing and permission checks
 skills/zoom-workflows/       Zoom Workflows skill
 Workflow/                    the Workflows skill's procedures, generator and shortcut templates

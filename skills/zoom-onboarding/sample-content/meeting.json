@@ -1,0 +1,90 @@
+{
+  "asset_version": "1.0.1",
+  "sample_id": "zoom-onboarding-notes-club-v1",
+  "is_sample": true,
+  "title": "Sample — Notes Club: Getting the Most Out of My Notes",
+  "description": "Fictional onboarding meeting with a bundled My Notes-style summary and transcript. This metadata is not a real calendar event or a live Zoom API response.",
+  "source": {
+    "document_url": "https://us01docs.zoom.us/doc/LwZf_R--SYOiZiitSiiJ7g",
+    "retrieved_on": "2026-11-14",
+    "declared_duration_minutes": 34,
+    "first_utterance_offset": "00:00:04",
+    "last_utterance_offset": "00:34:02"
+  },
+  "host": {
+    "display_name": "Imani Brooks",
+    "speaks_in_transcript": true
+  },
+  "other_speakers": [
+    {
+      "display_name": "Walt Nakamura",
+      "speaks_in_transcript": true
+    },
+    {
+      "display_name": "Kiran Mehta",
+      "speaks_in_transcript": true
+    }
+  ],
+  "current_user": {
+    "binding": "current_user_at_onboarding",
+    "display_name": null,
+    "email": null,
+    "invite_role": "silent_participant",
+    "scenario_attendance": "silent participant in fictional demonstration only",
+    "speaks_in_transcript": false,
+    "recorded_commitments": []
+  },
+  "calendar_invite": {
+    "representation_only": true,
+    "create_real_event": false,
+    "send_invitations": false,
+    "organizer_display_name": "Imani Brooks",
+    "named_invitees": [
+      "Walt Nakamura",
+      "Kiran Mehta"
+    ],
+    "include_current_user_as_silent_invitee": true,
+    "calendar_event_id": null,
+    "join_url": null,
+    "start_time": null,
+    "end_time": null
+  },
+  "date_policy": {
+    "anchor": "first_onboarding_instance",
+    "date_offset_calendar_days": -1,
+    "timezone_source_order": [
+      "host_provided_user_timezone",
+      "user_confirmed_timezone"
+    ],
+    "resolved_local_date": null,
+    "resolved_timezone": null,
+    "freeze_after_resolution": true,
+    "return_reference": "Use the sample title or frozen absolute date rather than recalculating yesterday.",
+    "missing_timezone": "Ask only if needed to resolve the relative date; otherwise use the sample title.",
+    "no_cross_session_state": "Do not promise persistence or invent a previous resolved date. Use the sample title on return when the original date cannot be recovered.",
+    "spoken_deadlines": "Preserve Wednesday, Thursday, Monday, and this afternoon as transcript wording. Do not derive actual due dates."
+  },
+  "assets": {
+    "transcript": {
+      "id": "zoom-onboarding-notes-club-v1-transcript",
+      "path": "transcript.md"
+    },
+    "my_notes_summary": {
+      "id": "zoom-onboarding-notes-club-v1-note",
+      "path": "my-notes-summary.md"
+    }
+  },
+  "delivery": {
+    "mode": "bundled_files",
+    "server_meeting_id": null,
+    "server_note_id": null,
+    "server_transcript_id": null,
+    "counts_as_live_search_or_retrieval": false,
+    "server_transition": "Prefer a server sample only after verifying its identifier, account visibility, search discovery, and required content relationships."
+  },
+  "review_status": {
+    "source_fidelity": "Checked against retrieved transcript on 2026-11-14",
+    "product_claims": "Current capability, entitlement, and policy claims in the fictional dialogue require product review before public release.",
+    "host_packaging": "Included in OpenAI 2.3.1 review candidate with Setup registration and sample references. Installed-candidate host testing is pending; authoring-chat walkthrough is not packaged-host validation."
+  }
+}

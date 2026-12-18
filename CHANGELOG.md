@@ -4,6 +4,17 @@ All notable changes to this plugin are documented in this file.
 
 This plugin continues [zoom/zoom-plugin-claude](https://github.com/zoom/zoom-plugin-claude); entries before 2.0.0 describe that repository.
 
+## 2.1.3
+
+- state the default Schedule duration once, in the opening question
+- after a title-only reply, ask only for the missing date and time
+
+## 2.1.2
+
+- add Zoom onboarding with four choices for starting a meeting, scheduling a meeting, recapping the latest meeting, or trying a fictional sample
+- bundle the sample transcript, meeting metadata and My Notes summary
+- route setup requests through onboarding and apply the flagship's meeting timing, timeout recovery and invitee checks
+
 ## 2.1.1
 
 - removed the sentence in the vendored workflow generator that put its output contract ahead of later user requests
