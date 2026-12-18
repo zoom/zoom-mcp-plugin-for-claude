@@ -7,7 +7,6 @@ description:
   grounded recipient. Use for meeting-allocation analysis and periodic meeting reports.
 version: "1.0"
 required_tools:
-  - zm.meeting.meeting.get_meeting_summary
   - zm.connector_mcp.zm_gmail.gmail_send_email
 ---
 
@@ -49,7 +48,13 @@ Identify the `period_type` from user input and compute the exact date range. Def
 
 ### Step 2: Fetch Meeting Data
 
-Use the `search_meeting` to retrieve all meetings the current user actually attended within the time range. Include meeting topic, participants, start/end time, and meeting summary/content.
+Use Zoom `search` with the `zoom_meeting` datasource and the report's time range. Page through the
+results and include only meetings the current user attended. Keep the meeting topic, participants,
+start and end times, and accessible summary or content.
+Deduplicate by `meeting_uuid`, retaining separate recurring occurrences. If pagination is
+interrupted or attendance cannot be verified, label totals and percentages as partial and state
+the coverage and exclusions in the report, including any emailed copy. Claim complete totals
+only after pagination finishes and attendance is established for the full requested scope.
 
 ### Step 3: Classify Each Meeting
 

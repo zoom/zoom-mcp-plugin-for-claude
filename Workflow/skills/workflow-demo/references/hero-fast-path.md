@@ -75,9 +75,8 @@ a meeting that is not a sales meeting, so prefer a customer meeting for its test
 use `meeting.summary_created`, and their condition requires nonempty
 `meeting.summary.summaryContent`.
 
-1. Use the meeting/search tools of the connected **Zoom connector** (the flagship Zoom MCP) to find a
-   recent completed meeting the user can access. Prefer `search` with datasource `zoom_meeting`; use an advertised meeting
-   search tool if that is the live connection's route. Search narrowly, then widen once if needed.
+1. Use the connected **Zoom connector**'s `search` tool with datasource `zoom_meeting` to find a
+   recent completed meeting the user can access. Search narrowly, then widen once if needed.
    If the user named a meeting, use that constraint first. When a `zoom-search` skill is available,
    follow it for the shape of the `search` call (datasource discovery, `page_size`,
    `datasource_filters`); without it, keep the call bounded.
@@ -108,8 +107,7 @@ use `meeting.summary_created`, and their condition requires nonempty
    title/date or link they can access, not for raw MCP payload JSON.
 
 The candidate is test data for one execution; never pin it into the deployed trigger, template,
-or future runs. A missing flagship meeting/search capability or denied summary access is a
-concrete test blocker to report, not a reason to substitute a fabricated meeting.
+or future runs. If Zoom `search` is unavailable or summary access is denied, report the test blocker.
 
 The meeting reminders fire fifteen minutes before an upcoming meeting, so a test uses an upcoming
 meeting the user can access (`meeting_category: upcoming` in the trigger's test input). Gmail,
