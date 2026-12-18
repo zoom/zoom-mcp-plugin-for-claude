@@ -3,7 +3,6 @@ name: summary_meeting
 description: "Analyzes meeting transcripts and generates structured summaries using a single best-fit template (Decision, Lecture, Interview, Clinical, Sales, Legal, etc.). Fetches meeting content via tab context or RAG search, then writes the summary to a document in Zoom Canvas Doc, Google Doc, or Microsoft Doc as requested."
 version: "1.0"
 required_tools:
-  - zm.aic.tool.search_meeting
   - zm.aic.tool.get_meeting_summary
   - zm.doc.doc.create_zoom_doc
   - zm.doc.doc.update_zoom_doc
@@ -34,27 +33,23 @@ You need the **meeting transcript or full meeting content** to generate the stru
 
 #### Option A: User refers to a recent or specific past meeting (e.g. “Summarize this meeting”, “Summarize the standup from last Tuesday”)
 
-**Tools: `zm.aic.tool.search_meeting` → `zm.aic.tool.get_meeting_summary`**
+**Tools: `search` → `zm.aic.tool.get_meeting_summary`**
 
 - **When to use:** The user says “summarize this meeting”, “summarize the call with [company]”, or refers to any meeting by topic, participant, or date.
-- **Step 1:** Call `search_meeting` to locate the meeting.
-
-```
-Call search_meeting with:
-  query: <meeting topic, company name, or description>
-  tense: “past”
-  limit: 1
-  sort_by_time: “desc”
-  [participants: [<email>] if a specific participant is mentioned]
-  [start_time / end_time if a date range is specified]
-```
-
-- **Step 2:** Extract the `meeting_number` (integer ID) from the returned meeting record.
+- **Step 1:** Discover the connected Zoom `search` tool by its advertised schema. Scope
+  the call with `datasource_filters: [{datasource: "zoom_meeting"}]` and set `page_size: 5`.
+  Use `query` for a supplied topic, company, or description. For a date range, resolve the
+  user's time zone and apply the supported filters for actual meeting start time. Use
+  `search_describe_capabilities` with `tool: "search"` if the filter fields need discovery.
+  Check a requested participant against the returned attendee data. If several candidates remain,
+  ask the user to identify the meeting. If Zoom Search is unavailable, report the limitation and
+  ask for the meeting ID when it can resolve the request.
+- **Step 2:** Extract the verified `meeting_number` (integer ID) from the selected Search result.
 - **Step 3:** Call `get_meeting_summary` with that ID to retrieve the meeting recap.
 
 ```
 Call get_meeting_summary with:
-  meetingId: <meeting_number from search_meeting result>
+  meetingId: <meeting_number from the selected Search result>
 ```
 
 #### Option B: User provides a meeting ID directly
@@ -73,10 +68,10 @@ Call get_meeting_summary with:
 
 | Scenario | Action |
 |----------|--------|
-| User says “summarize this meeting” or names a meeting topic/company | Use **search_meeting** to find it, then **get_meeting_summary** for the content. |
-| User refers to a past meeting by topic/date | Use **search_meeting** with `query` = topic, `tense: “past”`, then **get_meeting_summary**. |
+| User says “summarize this meeting” or names a meeting topic/company | Use Zoom **search** on `zoom_meeting`, then **get_meeting_summary** for the selected result. |
+| User refers to a past meeting by topic/date | Follow Option A using the topic and actual start-time filters, then **get_meeting_summary**. |
 | User provides a meeting ID and wants “the summary” | Use **get_meeting_summary** directly. |
-| search_meeting returns no results | Ask: “I couldn’t find that meeting. Can you provide the meeting ID or a more specific description?” |
+| Zoom Search returns no results | Ask: “I couldn’t find that meeting. Can you provide the meeting ID or a more specific description?” |
 | No meeting content returned | Tell the user: “I couldn’t retrieve content for that meeting. Please share the meeting ID.” |
 
 ---
@@ -195,22 +190,22 @@ Always use **googledocs_create_document** with the `text` parameter to create a 
 
 | Situation | Tool to use |
 |-----------|-------------|
-| “Summarize this meeting” or names a meeting topic/company | **search_meeting** to find it, then **get_meeting_summary** for the content. |
-| “Summarize the standup from last Tuesday” | **search_meeting** with `query` = “standup”, `tense: “past”`, `start_time`/`end_time` for the date, then **get_meeting_summary**. |
+| “Summarize this meeting” or names a meeting topic/company | Follow Option A using Zoom **search**, then **get_meeting_summary**. |
+| “Summarize the standup from last Tuesday” | Follow Option A using Zoom **search** with `query: "standup"` and the actual start-time range for Tuesday in the user’s time zone. |
 | “What was the summary of meeting 12345?” | **get_meeting_summary** directly with `meetingId: 12345`. |
 
 ### Error recovery
 
 | Error | Recovery |
 |-------|----------|
-| search_meeting returns no results | Refine query or ask: “I couldn’t find that meeting — can you provide the meeting ID or a more specific description?” |
+| Zoom Search returns no results | Refine query or ask: “I couldn’t find that meeting — can you provide the meeting ID or a more specific description?” |
 | get_meeting_summary returns no content | Confirm user has access to that meeting; ask for the correct meeting ID. |
 | User wants summary in a doc but doesn’t specify which | Prefer Zoom Canvas Doc (**create_zoom_doc**) if in Zoom context; otherwise ask: “Should I save this in Zoom Canvas Doc or Google Docs?” |
 | Google create returns no document ID | Use **googledocs_create_document** with `text` so content is in the doc immediately. |
 
 ### Complete example: “Summarize this meeting and save it to Zoom Canvas Doc”
 
-1. **Step 1** — Call **search_meeting** with `query` = inferred topic, `tense: “past”`, `limit: 1`, `sort_by_time: “desc”`. Extract `meeting_number`. Then call **get_meeting_summary** with that ID.
+1. **Step 1** — Follow Option A to locate the meeting with Zoom **search**, then call **get_meeting_summary** with the verified `meeting_number`.
 2. **Step 2** — Determine dominant language and best-fit template (e.g. Template 1 — Decision/Action). Generate the structured summary (Title + Summary) following global rules. Do not mention the template.
 3. **Step 3** — Call **create_zoom_doc** with `doc_name` = e.g. “Meeting Summary – &lt;meeting title or date&gt;” and `content` = the full summary text (Markdown).
 4. Confirm to the user: “I’ve created a meeting summary and saved it as ‘&lt;doc_name&gt;’ in Zoom Canvas Doc.”
