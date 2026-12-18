@@ -1,0 +1,36 @@
+{
+  "asset_version": "1.0.1",
+  "sample_id": "zoom-onboarding-notes-club-v1",
+  "verified_on": "2026-11-18",
+  "checks": {
+    "transcript_utterances_preserved": 157,
+    "utterance_text_and_order_match_source": true,
+    "speakers": [
+      "Imani Brooks",
+      "Kiran Mehta",
+      "Walt Nakamura"
+    ],
+    "summary_reference_timestamps_exist": true,
+    "summary_grounding": "Reviewed against source dialogue for decision, ownership, conditional commitments, and timing.",
+    "real_event_creation": false,
+    "bundled_reads_count_as_server_calls": false
+  },
+  "files": {
+    "transcript.md": {
+      "sha256": "b1ebb85a1823ea385133c088fe5b178abab18143f6597779d0f4e43ba9454139",
+      "bytes": 32807
+    },
+    "my-notes-summary.md": {
+      "sha256": "6795313e47874790a1034bdd3f6b3bcaa073256a9999ceb22d354d42973a5a80",
+      "bytes": 4999
+    },
+    "meeting.json": {
+      "sha256": "81d3bf0f0ecf86505b6398c2c4695fafffab687af189ff8cd6d3bdfa2ba92424",
+      "bytes": 3483
+    },
+    "README.md": {
+      "sha256": "a17bc943f86dc5eaffd425e5f05e847a594fe45ffe4b98f9fb032bbf912fdfbb",
+      "bytes": 4386
+    }
+  }
+}
