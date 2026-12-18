@@ -399,10 +399,10 @@
       "incompatible_intent_phrases": [],
       "downstream_contract": {},
       "body_path": "resources/dp_capsules/meeting_allocation_report.md",
-      "body_bytes": 13484,
+      "body_bytes": 12730,
       "source": {
         "kind": "bundled_copy",
-        "digest": "sha256:34af42123b5f3791"
+        "digest": "sha256:4f052afbdacf8874"
       }
     },
     {

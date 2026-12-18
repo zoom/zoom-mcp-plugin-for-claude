@@ -49,19 +49,9 @@ Identify the `period_type` from user input and compute the exact date range. Def
 
 ### Step 2: Fetch Meeting Data
 
-Discover the connected Zoom `search` tool by its advertised schema. Search only the
-`zoom_meeting` datasource. Apply the report's time range using the supported filters for
-actual meeting start time and the user's time zone. Use `search_describe_capabilities`
-with `tool: "search"` if the filter fields need discovery.
-
-- Use `page_size: 25` when supported, follow pagination until `has_more` is false, and
-  deduplicate by `meeting_uuid` so separate occurrences of a recurring meeting count separately.
-- Include only records with evidence the current user attended, such as an attendee role or
-  a matching attendee entry. Keep topic, participants, actual start and end times, and
-  accessible meeting content. Retrieve the summary by the verified meeting number if needed.
-- Label the report's coverage if the datasource omits meetings, attendance cannot be verified,
-  or pagination stops early. If Search is unavailable, report that limitation and use the
-  no-data outcome above without sending email.
+Use Zoom `search` with the `zoom_meeting` datasource and the report's time range. Page through the
+results and include only meetings the current user attended. Keep the meeting topic, participants,
+start and end times, and accessible summary or content.
 
 ### Step 3: Classify Each Meeting
 
