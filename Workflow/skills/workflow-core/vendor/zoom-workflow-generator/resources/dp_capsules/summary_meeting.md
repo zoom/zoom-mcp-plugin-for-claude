@@ -33,7 +33,7 @@ You need the **meeting transcript or full meeting content** to generate the stru
 
 #### Option A: User refers to a recent or specific past meeting (e.g. “Summarize this meeting”, “Summarize the standup from last Tuesday”)
 
-**Tools: `search` → `zm.aic.tool.get_meeting_summary`**
+**Tools: Zoom `search`, then occurrence-specific content retrieval**
 
 - **When to use:** The user says “summarize this meeting”, “summarize the call with [company]”, or refers to any meeting by topic, participant, or date.
 - **Step 1:** Discover the connected Zoom `search` tool by its advertised schema. Scope
@@ -42,15 +42,21 @@ You need the **meeting transcript or full meeting content** to generate the stru
   user's time zone and apply the supported filters for actual meeting start time. Use
   `search_describe_capabilities` with `tool: "search"` if the filter fields need discovery.
   Check a requested participant against the returned attendee data. If several candidates remain,
-  ask the user to identify the meeting. If Zoom Search is unavailable, report the limitation and
+  ask the user to identify the meeting unless they requested the latest match. If Zoom Search is
+  unavailable, report the limitation and
   ask for the meeting ID when it can resolve the request.
-- **Step 2:** Extract the verified `meeting_number` (integer ID) from the selected Search result.
-- **Step 3:** Call `get_meeting_summary` with that ID to retrieve the meeting recap.
-
-```
-Call get_meeting_summary with:
-  meetingId: <meeting_number from the selected Search result>
-```
+- Page beyond the first five results when the target remains unresolved. Search results are
+  unordered. For a latest-meeting request, page through the requested
+  time window, retain completed meetings, and select the greatest actual start time.
+  If pagination is incomplete, disclose the searched coverage and ask the user to confirm a candidate.
+- **Step 2:** Keep the selected occurrence's `meeting_uuid`, meeting number, and actual start time.
+- **Step 3:** Use content already tied to that occurrence, or retrieve content with its UUID through
+  a supported tool such as `get_meeting_assets`. A numeric-only `get_meeting_summary` call requires
+  returned identity and time that verify the selected occurrence before its content can be used.
+  If occurrence identity cannot be established, report the limitation and ask for the intended
+  occurrence's accessible content.
+- Before creating or updating a document, verify that its source content belongs to the selected
+  occurrence using the UUID and actual start time.
 
 #### Option B: User provides a meeting ID directly
 
@@ -64,13 +70,16 @@ Call get_meeting_summary with:
   meetingId: <numeric meeting ID>
 ```
 
+For recurring meetings or personal meeting rooms, resolve the intended occurrence and apply
+the identity check in Option A before using a numeric-ID summary.
+
 **Handling results:**
 
 | Scenario | Action |
 |----------|--------|
-| User says “summarize this meeting” or names a meeting topic/company | Use Zoom **search** on `zoom_meeting`, then **get_meeting_summary** for the selected result. |
-| User refers to a past meeting by topic/date | Follow Option A using the topic and actual start-time filters, then **get_meeting_summary**. |
-| User provides a meeting ID and wants “the summary” | Use **get_meeting_summary** directly. |
+| User says “summarize this meeting” or names a meeting topic/company | Follow Option A to find and retrieve the exact occurrence. |
+| User refers to a past meeting by topic/date | Follow Option A using the topic and actual start-time filters. |
+| User provides a meeting ID and wants “the summary” | Use **get_meeting_summary** and apply the occurrence verification in Option A. |
 | Zoom Search returns no results | Ask: “I couldn’t find that meeting. Can you provide the meeting ID or a more specific description?” |
 | No meeting content returned | Tell the user: “I couldn’t retrieve content for that meeting. Please share the meeting ID.” |
 
@@ -172,6 +181,9 @@ Call googledocs_create_document with:
 
 Always use **googledocs_create_document** with the `text` parameter to create a Google Doc with content already populated. If the user provides a Google Doc URL/ID to update, use **googledocs_update_document_markdown** instead.
 
+For recurring meetings or personal meeting rooms, resolve the intended occurrence and apply
+the identity check in Option A before using a numeric-ID summary.
+
 **Handling results:**
 
 | User says | Action |
@@ -190,9 +202,9 @@ Always use **googledocs_create_document** with the `text` parameter to create a 
 
 | Situation | Tool to use |
 |-----------|-------------|
-| “Summarize this meeting” or names a meeting topic/company | Follow Option A using Zoom **search**, then **get_meeting_summary**. |
+| “Summarize this meeting” or names a meeting topic/company | Follow Option A for occurrence-specific search and content retrieval. |
 | “Summarize the standup from last Tuesday” | Follow Option A using Zoom **search** with `query: "standup"` and the actual start-time range for Tuesday in the user’s time zone. |
-| “What was the summary of meeting 12345?” | **get_meeting_summary** directly with `meetingId: 12345`. |
+| “What was the summary of meeting 12345?” | **get_meeting_summary** with `meetingId: 12345`, then verify the occurrence as in Option A. |
 
 ### Error recovery
 
@@ -205,7 +217,7 @@ Always use **googledocs_create_document** with the `text` parameter to create a 
 
 ### Complete example: “Summarize this meeting and save it to Zoom Canvas Doc”
 
-1. **Step 1** — Follow Option A to locate the meeting with Zoom **search**, then call **get_meeting_summary** with the verified `meeting_number`.
+1. **Step 1** — Follow Option A to locate the meeting with Zoom **search** and retrieve content for its verified occurrence.
 2. **Step 2** — Determine dominant language and best-fit template (e.g. Template 1 — Decision/Action). Generate the structured summary (Title + Summary) following global rules. Do not mention the template.
 3. **Step 3** — Call **create_zoom_doc** with `doc_name` = e.g. “Meeting Summary – &lt;meeting title or date&gt;” and `content` = the full summary text (Markdown).
 4. Confirm to the user: “I’ve created a meeting summary and saved it as ‘&lt;doc_name&gt;’ in Zoom Canvas Doc.”

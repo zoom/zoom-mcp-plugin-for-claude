@@ -399,10 +399,10 @@
       "incompatible_intent_phrases": [],
       "downstream_contract": {},
       "body_path": "resources/dp_capsules/meeting_allocation_report.md",
-      "body_bytes": 12730,
+      "body_bytes": 13100,
       "source": {
         "kind": "bundled_copy",
-        "digest": "sha256:4f052afbdacf8874"
+        "digest": "sha256:8a4bc8e49783fbe1"
       }
     },
     {
@@ -917,10 +917,10 @@
       "incompatible_intent_phrases": [],
       "downstream_contract": {},
       "body_path": "resources/dp_capsules/summary_meeting.md",
-      "body_bytes": 15183,
+      "body_bytes": 16285,
       "source": {
         "kind": "bundled_copy",
-        "digest": "sha256:269ff551f45e3dff"
+        "digest": "sha256:037fe8f19ce82d05"
       }
     },
     {
