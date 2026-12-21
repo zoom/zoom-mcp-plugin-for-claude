@@ -398,10 +398,10 @@
       "incompatible_intent_phrases": [],
       "downstream_contract": {},
       "body_path": "resources/dp_capsules/meeting_allocation_report.md",
-      "body_bytes": 13057,
+      "body_bytes": 14416,
       "source": {
         "kind": "bundled_copy",
-        "digest": "sha256:8c231dc751263f3e"
+        "digest": "sha256:adb46686b49664b2"
       }
     },
     {
@@ -452,6 +452,7 @@
       "skill_name": "meeting_followup_email",
       "when_to_use": "Send or draft a conventional post-meeting recap email with grounded recipients and factual decisions, action items, and next steps. Use only when the requested product is the recap email itself; do not use for a decision log, design review, interview/hiring report, coaching brief, engagement plan, onboarding pack, allocation report, campaign analysis, or risk monitor.",
       "required_tools": [
+        "zm.meeting.meeting.get_meeting_summary",
         "zm.connector_mcp.zm_gmail.gmail_send_email",
         "zm.connector_mcp.zm_gmail.gmail_create_draft"
       ],
@@ -914,10 +915,10 @@
       "incompatible_intent_phrases": [],
       "downstream_contract": {},
       "body_path": "resources/dp_capsules/summary_meeting.md",
-      "body_bytes": 15584,
+      "body_bytes": 16084,
       "source": {
         "kind": "bundled_copy",
-        "digest": "sha256:de4d76d9f48002be"
+        "digest": "sha256:7f6c19421b1cdee1"
       }
     },
     {

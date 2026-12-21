@@ -40,26 +40,35 @@ You need the **meeting transcript or full meeting content** to generate the stru
   Use `query` for a supplied topic, company, or description. For a date range, resolve the
   user's time zone and apply the supported filters for actual meeting start time. Use
   `search_describe_capabilities` with `tool: "search"` if the filter fields need discovery.
-  Check a requested participant against the returned attendee data. If several candidates remain,
-  ask the user to identify the meeting unless they requested the latest match. If Zoom Search is
-  unavailable, report the limitation and
-  ask for the meeting ID when it can resolve the request.
-- Page beyond the first five results when the target remains unresolved. Search results are
-  unordered. For a latest-meeting request, page through the requested
-  time window, retain completed meetings, and select the greatest actual start time.
-  If pagination is incomplete, disclose the searched coverage and ask the user to confirm a candidate.
-- **Step 2:** Keep the selected occurrence's `meeting_uuid`, meeting number, and actual start time.
-- **Step 3:** Use content already tied to that occurrence, or call `get_meeting_assets` with
-  `meetingId` set to the selected UUID. Check the returned `meeting_uuid`, actual start time,
-  and summary permission before using the content.
-- Before creating or updating a document, verify that its source content belongs to the selected
-  occurrence using the UUID and actual start time. If it cannot be verified, report the limitation.
+  Check a requested participant against the returned attendee data.
+- Search results are unordered. Follow pagination while another page could change the selection,
+  even if the current page contains one plausible hit. Group repeat hits by occurrence UUID.
+  For the latest match, page through the bounded search, retain completed meetings, and select
+  the greatest actual start time. If the
+  search is incomplete or multiple plausible occurrences remain, report the ambiguity and ask for
+  the exact occurrence UUID or a clarification. In an unattended run, stop and report the blocker.
+  When Search is unavailable, request an exact occurrence UUID or the meeting content.
+- **Step 2:** Keep the selected `meeting_uuid` and Search's actual `meeting_start_time` and
+  `meeting_end_time`. Use actual time when the request depends on a date or latest match. Missing
+  actual time leaves that constraint unverified. A meeting number identifies a series or room
+  as well as a single meeting.
+- **Step 3:** Use permitted content already tied to the selected UUID, or call
+  `get_meeting_assets` with the exact Search `meeting_uuid` as `meetingId`. Check the
+  returned occurrence UUID before considering any returned summary, transcript, title, or
+  other content. If the UUID is missing or differs, stop and report only the identity
+  problem. Discard the returned content. Do not quote, display, paraphrase, summarize,
+  or write any of it, even to explain the mismatch. If the UUID matches but access is
+  denied or unverified, report only the access status and stop without a document write.
+  Assets `start_time` and `end_time` can contain scheduled values. Keep Search's actual
+  times for occurrence labels and relative-time calculations.
 
 #### Option B: User provides a meeting ID directly
 
-Use `get_meeting_assets` for the summary and other requested content. Prefer an occurrence UUID.
-For a numeric ID shared by recurring meetings or personal meeting rooms, resolve the intended
-occurrence through Option A first. Verify the returned occurrence and summary permission.
+With an exact occurrence UUID and no date or latest constraint, call `get_meeting_assets`
+with that UUID and apply Step 3. Apply Option A when a date or latest constraint needs
+verification. For any numeric meeting ID, use an exact `meeting_number` filter advertised
+by Search and resolve the intended occurrence through Option A before retrieving content.
+When Search cannot resolve a number, request the occurrence UUID or the content.
 
 **Handling results:**
 
@@ -68,8 +77,8 @@ occurrence through Option A first. Verify the returned occurrence and summary pe
 | User says “summarize this meeting” or names a meeting topic/company | Follow Option A to find and retrieve the exact occurrence. |
 | User refers to a past meeting by topic/date | Follow Option A using the topic and actual start-time filters. |
 | User provides a meeting ID and wants “the summary” | Use **get_meeting_assets** and verify the occurrence as in Option B. |
-| Zoom Search returns no results | Ask: “I couldn’t find that meeting. Can you provide the meeting ID or a more specific description?” |
-| No meeting content returned | Tell the user: “I couldn’t retrieve content for that meeting. Please share the meeting ID.” |
+| Zoom Search returns no results | Ask for the occurrence UUID or a more specific description. |
+| No accessible content for the verified occurrence | Report the access or availability issue and ask the user to provide the content. |
 
 ---
 
@@ -169,9 +178,6 @@ Call googledocs_create_document with:
 
 Always use **googledocs_create_document** with the `text` parameter to create a Google Doc with content already populated. If the user provides a Google Doc URL/ID to update, use **googledocs_update_document_markdown** instead.
 
-For recurring meetings or personal meeting rooms, resolve the intended occurrence and apply
-the identity check in Option A before using a numeric-ID summary.
-
 **Handling results:**
 
 | User says | Action |
@@ -198,8 +204,8 @@ the identity check in Option A before using a numeric-ID summary.
 
 | Error | Recovery |
 |-------|----------|
-| Zoom Search returns no results | Refine query or ask: “I couldn’t find that meeting — can you provide the meeting ID or a more specific description?” |
-| get_meeting_assets returns no accessible content | Confirm user has access to that meeting; ask for the correct meeting ID. |
+| Zoom Search returns no results | Refine the query or ask for the exact occurrence UUID. |
+| get_meeting_assets cannot verify the occurrence or return accessible content | Report the blocker and request the exact occurrence UUID or source content as appropriate. |
 | User wants summary in a doc but doesn’t specify which | Prefer Zoom Canvas Doc (**create_zoom_doc**) if in Zoom context; otherwise ask: “Should I save this in Zoom Canvas Doc or Google Docs?” |
 | Google create returns no document ID | Use **googledocs_create_document** with `text` so content is in the doc immediately. |
 

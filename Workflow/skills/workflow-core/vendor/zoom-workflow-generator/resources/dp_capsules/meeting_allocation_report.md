@@ -23,10 +23,10 @@ required_tools:
 
 ### Required execution-state contract
 
-- If the meeting search returns no usable meetings, stop without generating a fake report and make
-  no Gmail call. Set `has_data=false`, `delivery_succeeded=false`, `fallback_required=false`, and
-  `report_html=""`.
-- Never turn "no data" into a delivery failure or fallback branch.
+- If there are no usable verified occurrences, make no Gmail call. Set `has_data=false`,
+  `delivery_succeeded=false`, `fallback_required=false`, and `report_html=""`. In `response`,
+  distinguish a completed search with no qualifying occurrences from an unfinished or unavailable
+  search or insufficient attendance, identity, or timing evidence.
 - Email is opt-in. Generate report output only unless the task explicitly asks to email it to an
   explicit or trigger-grounded recipient. Do not infer the requester, host, attendees, or
   stakeholders as recipient.
@@ -48,13 +48,19 @@ Identify the `period_type` from user input and compute the exact date range. Def
 
 ### Step 2: Fetch Meeting Data
 
-Use Zoom `search` with the `zoom_meeting` datasource and the report's time range. Page through the
-results and include only meetings the current user attended. Keep the meeting topic, participants,
-start and end times, and accessible summary or content.
-Deduplicate by `meeting_uuid`, retaining separate recurring occurrences. If pagination is
-interrupted or attendance cannot be verified, label totals and percentages as partial and state
-the coverage and exclusions in the report, including any emailed copy. Claim complete totals
-only after pagination finishes and attendance is established for the full requested scope.
+Discover Zoom `search` and scope it to `zoom_meeting`. Filter on actual `meeting_start_time`
+using the requested time zone's inclusive start and exclusive end. Use the live Search schema to
+continue the same query until pagination reports completion. Results are unordered. If Search
+is unavailable, use the no-data execution state and report the blocker in `response`.
+
+Group all returned rows by `meeting_uuid` before counting. Repeated rows for a UUID contribute
+once. Different UUIDs contribute separately even with the same meeting number or title.
+Exclude rows without a trustworthy UUID and occurrences with unresolved conflicting evidence.
+Include only occurrences with positive evidence that the current user joined, such as an
+`attendee` role or a matching entry in the actual attendance roster. An invitation, schedule,
+organizer label, or visibility in Search alone does not establish attendance. Include only
+occurrences with valid, ordered `meeting_start_time` and `meeting_end_time` for these combined
+count and duration totals. Keep accessible content only when tied to the counted occurrence.
 
 ### Step 3: Classify Each Meeting
 
@@ -71,9 +77,17 @@ When classification is ambiguous, use the meeting topic and context as tiebreake
 
 ### Step 4: Calculate Time Allocation
 
+Sum actual Search meeting intervals for the verified occurrences. These are meeting durations,
+not measures of the user's individual join time. Do not substitute scheduled or assets times.
+Calculate percentages from the included durations. When pagination is incomplete or an
+in-scope occurrence cannot be verified, label counts, hours, percentages, and all derived
+claims as partial. Put the requested window, page coverage, and exclusion reasons in `response`
+and prominently above the totals in `report_html`, including any emailed copy. For a completed
+search with fully verified results, describe totals as covering the searched, accessible records.
+
 Produce a summary table with:
 
-- Total number of meetings in the period
+- Number of verified occurrences included
 - For each type: count, total duration (hours), and percentage of total meeting time
 - A time breakdown at the appropriate granularity for the period:
 
@@ -89,7 +103,7 @@ Produce a summary table with:
 ```
 📊 Weekly Meeting Time Allocation (2026-04-06 ~ 2026-04-10)
 
-Total meetings: 18 | Total duration: 14.5h
+Verified meetings included: 18 | Actual meeting duration: 14.5h
 
 Type          | Count | Hours   | Share
 -------------|-------|---------|-------
@@ -136,7 +150,8 @@ Use the **nlp skill** to analyze meeting content and extract:
 
 ### Step 7: Extract Top Business Keywords from Transcripts
 
-Use the **nlp skill** to analyze all meeting transcripts from the time range and extract the Top 10 most frequent business-related keywords/phrases.
+Analyze the accessible transcripts for included occurrences and list up to 10 frequent
+business-related keywords or phrases. State when transcript coverage is limited.
 
 Rules:
 - **Include**: product names, feature names, technical terms, project names, business metrics, client/partner company names, tools, methodologies
@@ -155,7 +170,7 @@ Output format — a list of keyword objects, sorted by frequency descending:
 ```
 
 Rules:
-- Exactly 10 keywords
+- Include up to 10 supported keywords. If no transcript evidence is available, leave this section empty.
 - Each `context` ≤ 50 characters, briefly explain the keyword's business relevance
 - Use the user's language
 
@@ -226,7 +241,8 @@ script, read a Skill resource, or assume a filesystem. Preserve an internal stru
 Build the HTML with presentation tables and inline CSS: a header with totals, executive-summary
 card, meeting-type table, daily breakdown table, achievements and blockers, Top 10 keyword table,
 and optimization cards. Use a responsive white card on `#F7F9FA`, maximum width 720px, no external
-CSS/JavaScript/fonts/images, and keep the document under 100 KB. Store it in `report_html`. Only when
+CSS/JavaScript/fonts/images, and keep the document under 100 KB. Escape dynamic text as HTML.
+Store it in `report_html`. Only when
 the workflow task explicitly requests email delivery to a grounded recipient, pass that string
 directly as the email body:
 

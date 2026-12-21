@@ -84,12 +84,15 @@ use `meeting.summary_created`, and their condition requires nonempty
    reads as something to click, so do not pick one silently. Ask once with this host's question
    tool (a choice card): up to four of the most recent eligible meetings, each labelled with topic
    and date (and, for summary heroes, that it has a summary), the most recent first and marked
-   recommended. Skip the question when the user already named a meeting or exactly one meeting is
-   eligible. If the host has no question tool, list them in chat and end the turn.
-2. Check the candidate's actual summary availability and permission. Retrieve meeting assets or
-   the summary resource only when the search result cannot establish readable, nonempty summary
-   content. A `has_summary` flag alone does not prove access or provide `summaryContent`. Do not
-   invent a summary, meeting ID, UUID, or event payload.
+   recommended. Skip the question only when the bounded search resolves exactly one eligible
+   occurrence. A recurring title or meeting number can match multiple occurrences. Use Search's
+   actual start time for the choice labels. If the host has no question tool, list the choices in
+   chat and end the turn.
+2. Keep the selected `meeting_uuid`. Check the candidate's actual summary availability and
+   permission. When Search cannot establish readable, nonempty summary content for that UUID,
+   call `get_meeting_assets` with the exact UUID and verify the returned occurrence before
+   using the summary. A `has_summary` flag alone does not prove access or provide
+   `summaryContent`. Stop the one-time test if the occurrence or its content cannot be verified.
 3. Discover/describe the live async-test and meeting trigger capabilities. Describe the pinned
    trigger's exact `node_id` and use its advertised `test_input_schema` to map the selected meeting's
    real fields into transient `trigger_input`, and build the request with `mcp_request.py test
