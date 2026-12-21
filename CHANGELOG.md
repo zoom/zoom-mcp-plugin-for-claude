@@ -9,7 +9,7 @@ This plugin continues [zoom/zoom-plugin-claude](https://github.com/zoom/zoom-plu
 - reconcile V3 onboarding and flagship routing, exact link reads, Canvas confirmation, and meeting-create recovery
 - add bounded create-recovery and onboarding Latest routes to Search, preserving its existing ordinary routing and Ask safeguards
 - replace deprecated Workflow meeting search, verify occurrence identity, and label partial allocation reports
-- disclose Zoom Ask's separate model and AI Credits requirement in the README
+- disclose Zoom Ask's separate model and AI Credits requirement, and explain onboarding recap generation and AI-generated source summaries in the README
 
 ## 2.1.3
 

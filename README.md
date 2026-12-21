@@ -6,6 +6,10 @@ It bundles one MCP server and four skills that teach Claude how to use it. It ha
 
 Zoom Ask requires Zoom AI Credits and sends your request to a separate AI model operated by Zoom to generate the answer shown in Claude.
 
+During onboarding, Claude generates the recap from retrieved meeting content or the bundled fictional
+sample. Retrieved content may include existing AI-generated meeting summaries supplied by Zoom.
+If a task calls Zoom Ask, the separate-model processing described above also applies.
+
 ## Need developer skills?
 
 This plugin is for *using* Zoom. If you or an agent need to *build* with Zoom (SDKs, REST API, webhooks, OAuth, bots, Marketplace apps, AI Services), use Zoom's developer skills instead: **https://github.com/zoom/skills**. In Claude Code:
