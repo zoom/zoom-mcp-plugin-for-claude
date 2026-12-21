@@ -22,7 +22,7 @@ This plugin is for *using* Zoom. If you or an agent need to *build* with Zoom (S
 ## What you can ask for
 
 - **Search and Q&A (agentic search):** search across your Zoom content, or ask a question and get an answer with citations. The skills document meetings, notes, chat, Docs, Sheets, calendar, Zoom Phone records and apps connected through Zoom. What you can reach depends on your Zoom account and licenses.
-- **Meetings:** find a meeting by topic, read its summary and assets, schedule, change or cancel meetings, and use in-meeting controls.
+- **Meetings:** find a meeting by topic, read its summary and assets, schedule, change or cancel meetings, and use in-meeting controls. Scheduled creation requires the connected write path to check the approved start at execution time. When that check is unavailable, the plugin keeps an unsaved draft and directs you to Zoom Workplace.
 - **Recordings:** list your cloud recordings and read their transcripts and other resources.
 - **My Notes:** read your Zoom notes.
 - **Workflows:** build, test, deploy, list, inspect and turn off Zoom Workflows, automations in your Zoom account that keep running on their trigger. Ask "what can you do with Zoom Workflows?" for the five shortcuts, or send one directly, for example `/zoom-plugin:zoom-workflows send meeting summary`. With your own Zoom app (Route 2 below), add the three workflow scopes `workflow:read:definition`, `workflow:read:list_definitions` and `workflow:write:definition`, plus the meeting scopes the test runs use.

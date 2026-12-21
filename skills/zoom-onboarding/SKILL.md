@@ -228,7 +228,11 @@ ask “What date did you have in mind?” without suggesting an inferred
 date. Wait for the user to supply a calendar date before creating. A
 yes alone supplies no date. Reuse the other meeting details.
 
-Once Zoom confirms the schedule, show the confirmed title, local date
+If the create times out or its outcome is unknown, follow the flagship's recovery
+and use its final receipt as the entire reply. This includes verified Schedule
+recovery. End that turn without the normal duration or invitee guidance below.
+
+After a normal successful create, show the confirmed title, local date
 and time with time zone, duration if known, and the participant join
 link if Zoom returned it. Finish with **Offer to add invitees**.
 If a supported scheduling write with the flagship's execution-time check

@@ -64,6 +64,15 @@ alone does not identify an occurrence. With a verified record, return
 to Flagship for the read or authorized write. A lookup never authorizes
 a write.
 
+**Onboarding Latest handoff.** Use the selected occurrence UUID for the first
+`get_meeting_assets` read when that tool is available and authorized. Before using
+returned content, require its `meeting_uuid` to match the selected UUID and check
+the requested asset's permission. If identity is missing or differs, discard the
+content and report the identity problem. If access is denied or unverified,
+report the access limitation. Preserve Search's actual times and partial-coverage
+qualification when recapping. An assets timestamp alone cannot change which
+occurrence was selected. Use the ordinary source rules for later requested reads.
+
 **User-supplied Zoom links.** A link identifies a target. If the user
 only pastes one, ask what they want to do before calling a tool. For a
 read request, use the authorized product tool and its documented ID
