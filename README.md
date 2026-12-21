@@ -4,6 +4,12 @@ Use your own Zoom account from Claude Code. The plugin connects Claude to the Zo
 
 It bundles one MCP server and four skills that teach Claude how to use it. It has no commands, agents or hooks.
 
+Zoom Ask requires Zoom AI Credits and sends your request to a separate AI model operated by Zoom to generate the answer shown in Claude.
+
+During onboarding, Claude generates the recap from retrieved meeting content or the bundled fictional
+sample. Retrieved content may include existing AI-generated meeting summaries supplied by Zoom.
+If a task calls Zoom Ask, the separate-model processing described above also applies.
+
 ## Need developer skills?
 
 This plugin is for *using* Zoom. If you or an agent need to *build* with Zoom (SDKs, REST API, webhooks, OAuth, bots, Marketplace apps, AI Services), use Zoom's developer skills instead: **https://github.com/zoom/skills**. In Claude Code:
@@ -16,7 +22,7 @@ This plugin is for *using* Zoom. If you or an agent need to *build* with Zoom (S
 ## What you can ask for
 
 - **Search and Q&A (agentic search):** search across your Zoom content, or ask a question and get an answer with citations. The skills document meetings, notes, chat, Docs, Sheets, calendar, Zoom Phone records and apps connected through Zoom. What you can reach depends on your Zoom account and licenses.
-- **Meetings:** find a meeting by topic, read its summary and assets, schedule, change or cancel meetings, and use in-meeting controls.
+- **Meetings:** find a meeting by topic, read its summary and assets, schedule, change or cancel meetings, and use in-meeting controls. Scheduled creation requires the connected write path to check the approved start at execution time. When that check is unavailable, the plugin keeps an unsaved draft and directs you to Zoom Workplace.
 - **Recordings:** list your cloud recordings and read their transcripts and other resources.
 - **My Notes:** read your Zoom notes.
 - **Workflows:** build, test, deploy, list, inspect and turn off Zoom Workflows, automations in your Zoom account that keep running on their trigger. Ask "what can you do with Zoom Workflows?" for the five shortcuts, or send one directly, for example `/zoom-plugin:zoom-workflows send meeting summary`. With your own Zoom app (Route 2 below), add the three workflow scopes `workflow:read:definition`, `workflow:read:list_definitions` and `workflow:write:definition`, plus the meeting scopes the test runs use.
@@ -36,7 +42,7 @@ Four skills teach Claude how to use Zoom. The fictional onboarding sample runs f
 
 - [`zoom-flagship-mcp`](skills/zoom-flagship-mcp/SKILL.md) is the entry point. It routes all search and Ask work to `zoom-search` and handles named-item reads, doc and sheet creation, meeting changes, live meeting controls and doc collaborators itself. If `zoom-search` is unavailable, it reports search as unavailable; a write that needs a lookup requires an exact ID or link from the user. Its write rules say to resolve the exact target first and to confirm deletes, collaborator removals and in-meeting controls before running them.
 - [`zoom-onboarding`](skills/zoom-onboarding/SKILL.md) offers four choices when you ask “Help me get started with Zoom.” Start a meeting, schedule a meeting, recap your latest meeting, or explore a fictional sample.
-- [`zoom-search`](skills/zoom-search/SKILL.md) holds the detailed guidance for the three search tools (`search`, `search_describe_capabilities`, `ask`): datasources, filters, paging, third-party apps, time zones and `ask` errors. It prefers Ask when permission is confirmed, including native record lookups; native content falls back to Search when permission is unavailable, while third-party content requires Ask. Necessary native record-ID lookups still use Search. It can be discovered and loaded independently. `zoom-flagship-mcp` also routes search and Ask work to it.
+- [`zoom-search`](skills/zoom-search/SKILL.md) holds the detailed guidance for the three search tools (`search`, `search_describe_capabilities`, `ask`): datasources, filters, paging, third-party apps, time zones and `ask` errors. It uses Search for native record lookups, lists, counts, and links, and Ask for synthesized answers. Ordinary meeting and schedule Search lookups query both meeting and calendar datasources. All Ask requests, including third-party apps, can omit datasources and let Ask route the complete query; its meeting scope includes calendar data. Third-party content uses Ask. It also owns the bounded onboarding Latest and meeting-create recovery lookups. It can be discovered and loaded independently. `zoom-flagship-mcp` also routes search and Ask work to it.
 
 - [`zoom-workflows`](skills/zoom-workflows/SKILL.md) builds and runs Zoom Workflows through the same server. It is reached by its own description, not through `zoom-flagship-mcp`, and reads its procedures and templates from [`Workflow/`](Workflow). It needs Python 3.9 or later to compile a new custom workflow.
 

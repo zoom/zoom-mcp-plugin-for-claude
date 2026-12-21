@@ -75,9 +75,8 @@ a meeting that is not a sales meeting, so prefer a customer meeting for its test
 use `meeting.summary_created`, and their condition requires nonempty
 `meeting.summary.summaryContent`.
 
-1. Use the meeting/search tools of the connected **Zoom connector** (the flagship Zoom MCP) to find a
-   recent completed meeting the user can access. Prefer `search` with datasource `zoom_meeting`; use an advertised meeting
-   search tool if that is the live connection's route. Search narrowly, then widen once if needed.
+1. Use the connected **Zoom connector**'s `search` tool with datasource `zoom_meeting` to find a
+   recent completed meeting the user can access. Search narrowly, then widen once if needed.
    If the user named a meeting, use that constraint first. When a `zoom-search` skill is available,
    follow it for the shape of the `search` call (datasource discovery, `page_size`,
    `datasource_filters`); without it, keep the call bounded.
@@ -85,12 +84,15 @@ use `meeting.summary_created`, and their condition requires nonempty
    reads as something to click, so do not pick one silently. Ask once with this host's question
    tool (a choice card): up to four of the most recent eligible meetings, each labelled with topic
    and date (and, for summary heroes, that it has a summary), the most recent first and marked
-   recommended. Skip the question when the user already named a meeting or exactly one meeting is
-   eligible. If the host has no question tool, list them in chat and end the turn.
-2. Check the candidate's actual summary availability and permission. Retrieve meeting assets or
-   the summary resource only when the search result cannot establish readable, nonempty summary
-   content. A `has_summary` flag alone does not prove access or provide `summaryContent`. Do not
-   invent a summary, meeting ID, UUID, or event payload.
+   recommended. Skip the question only when the bounded search resolves exactly one eligible
+   occurrence. A recurring title or meeting number can match multiple occurrences. Use Search's
+   actual start time for the choice labels. If the host has no question tool, list the choices in
+   chat and end the turn.
+2. Keep the selected `meeting_uuid`. Check the candidate's actual summary availability and
+   permission. When Search cannot establish readable, nonempty summary content for that UUID,
+   call `get_meeting_assets` with the exact UUID and verify the returned occurrence before
+   using the summary. A `has_summary` flag alone does not prove access or provide
+   `summaryContent`. Stop the one-time test if the occurrence or its content cannot be verified.
 3. Discover/describe the live async-test and meeting trigger capabilities. Describe the pinned
    trigger's exact `node_id` and use its advertised `test_input_schema` to map the selected meeting's
    real fields into transient `trigger_input`, and build the request with `mcp_request.py test
@@ -108,8 +110,7 @@ use `meeting.summary_created`, and their condition requires nonempty
    title/date or link they can access, not for raw MCP payload JSON.
 
 The candidate is test data for one execution; never pin it into the deployed trigger, template,
-or future runs. A missing flagship meeting/search capability or denied summary access is a
-concrete test blocker to report, not a reason to substitute a fabricated meeting.
+or future runs. If Zoom `search` is unavailable or summary access is denied, report the test blocker.
 
 The meeting reminders fire fifteen minutes before an upcoming meeting, so a test uses an upcoming
 meeting the user can access (`meeting_category: upcoming` in the trigger's test input). Gmail,

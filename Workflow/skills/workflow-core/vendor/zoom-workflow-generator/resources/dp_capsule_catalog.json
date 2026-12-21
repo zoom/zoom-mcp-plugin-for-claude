@@ -362,7 +362,6 @@
       "skill_name": "meeting_allocation_report",
       "when_to_use": "Analyze meeting data to classify meetings by type (External, Team, 1:1, Cross-team), calculate time allocation, and summarize achievements and blockers. Generate the report as DP output, and email it only when the workflow task explicitly requests email delivery to a grounded recipient. Use for meeting-allocation analysis and periodic meeting reports.",
       "required_tools": [
-        "zm.meeting.meeting.get_meeting_summary",
         "zm.connector_mcp.zm_gmail.gmail_send_email"
       ],
       "app_scope": [
@@ -399,10 +398,10 @@
       "incompatible_intent_phrases": [],
       "downstream_contract": {},
       "body_path": "resources/dp_capsules/meeting_allocation_report.md",
-      "body_bytes": 12666,
+      "body_bytes": 14416,
       "source": {
         "kind": "bundled_copy",
-        "digest": "sha256:44943a605623e425"
+        "digest": "sha256:adb46686b49664b2"
       }
     },
     {
@@ -895,8 +894,6 @@
       "skill_name": "summary_meeting",
       "when_to_use": "Analyzes meeting transcripts and generates structured summaries using a single best-fit template (Decision, Lecture, Interview, Clinical, Sales, Legal, etc.). Fetches meeting content via tab context or RAG search, then writes the summary to a document in Zoom Canvas Doc, Google Doc, or Microsoft Doc as requested.",
       "required_tools": [
-        "zm.aic.tool.search_meeting",
-        "zm.aic.tool.get_meeting_summary",
         "zm.doc.doc.create_zoom_doc",
         "zm.doc.doc.update_zoom_doc",
         "zm.aic.tool.search_zoom_doc",
@@ -918,10 +915,10 @@
       "incompatible_intent_phrases": [],
       "downstream_contract": {},
       "body_path": "resources/dp_capsules/summary_meeting.md",
-      "body_bytes": 14918,
+      "body_bytes": 16084,
       "source": {
         "kind": "bundled_copy",
-        "digest": "sha256:60301cb1fcd59351"
+        "digest": "sha256:7f6c19421b1cdee1"
       }
     },
     {
