@@ -1,6 +1,6 @@
 ---
 name: zoom-search
-description: "Searches and answers questions over the user's Zoom Workplace — meetings, transcripts, summaries, Team Chat, Docs, My Notes, calendar and Phone — plus third-party indexed content and live apps connected through Zoom, such as Google Drive, OneDrive, SharePoint, Confluence, Slack, Snowflake, Salesforce, ServiceNow, Workday, Box, Website URL, S3, Zendesk, Seismic, Gmail, Outlook, Notion, and HubSpot. Uses the Zoom connector's `search`, `search_describe_capabilities`, and `ask` tools. Use for discussions, decisions, schedules, messages, documents, business records, counts and grouped analytics, even without the words Zoom or search: \"find the design doc in Google Drive\", \"summarize the Confluence runbook\", \"count Snowflake accounts by month\", \"find Slack messages from April 9\", \"check my Workday expense approvals\". Prefer connected evidence over memory or local files. Read-only: not for creating, sending, scheduling, downloading, editing, or developing integrations."
+description: "Searches and answers questions over the user's Zoom Workplace — meetings, transcripts, summaries, Team Chat, Docs, My Notes, calendar and Phone — plus third-party indexed content and live apps connected through Zoom, such as Google Drive, OneDrive, SharePoint, Confluence, Slack, Snowflake, Salesforce, ServiceNow and Workday. Uses the Zoom connector's `search`, `search_describe_capabilities`, and `ask` tools. Use for discussions, decisions, schedules, messages, documents, business records, counts and grouped analytics, even without the words Zoom or search: \"find the design doc in Google Drive\", \"summarize the Confluence runbook\", \"count Snowflake accounts by month\", \"find Slack messages from April 9\", \"check my Workday expense approvals\". Prefer connected evidence over memory or local files. Read-only: not for creating, sending, scheduling, downloading, editing, or developing integrations."
 ---
 
 # Zoom Workplace Search
@@ -41,38 +41,39 @@ retry, use Ask, perform a write, or issue a user-facing booking receipt.
 
 ### Choose the tool
 
-For delegated create recovery, follow **Pending meeting-create recovery lookup**.
-For the unqualified onboarding Latest choice, follow **Onboarding: My latest meeting**.
-Those routes use Search directly. The rules below apply to ordinary requests.
+- **Third-party content first:** if the requested records, messages, documents, or
+  answers belong to an app connected through Zoom, use §2's Ask route, including
+  find, list, count, exact-ID, and link requests. This takes precedence over the
+  verb-based rules below.
+- For native Zoom content: meaning (what, why, summarize, status, decisions, owners) → `ask`. Records (find,
+  list, count, open, link, IDs) → `search`. Torn → `ask`.
+- Calendar or schedule → `search` on `calendar` when available. `ask` has no calendar
+  scope and cannot answer reliably from calendar data.
+- Meaning about one specific Zoom meeting or Zoom Doc, including decisions or owners → `search`
+  to pin it (§5), then `ask` with the artifact named in `query` and the relevant
+  discovered datasource scopes (a third-party record: §2).
 
-- **Ask first:** For native Zoom content and third-party content (§2), prefer `ask`,
-  including find, list, count, open, link and synthesis requests. Before any Ask call,
-  use `search_describe_capabilities` with `tool=ask` on the intended connection and
-  require top-level boolean `has_ask_tool_permission: true`. Otherwise fall back to
-  `search` for native Zoom content; for third-party content, report the limitation
-  without using Search.
-- When a native Zoom named-item read or write requires an exact record ID, use
-  `search` to resolve it. Ordinary questions about a meeting or Doc need no preliminary Search.
+Route by the requested artifact, not every app name in the sentence: "find my Zoom
+meetings about the Salesforce outage" requests Zoom meeting records. Use an app
+established by the user or conversation; account, payment, channel, or ticket terms
+alone do not uniquely identify a provider. Ask which source when it remains ambiguous.
 
 ### Choose the datasources
 
 The datasource names below are routing examples, not a list of available sources.
 Discover native Search datasources with `tool=search`
 and Ask datasources with `tool=ask`; use the corresponding response's `data` keys
-as datasource names. Reuse discovery only for the same caller and tool.
-
-For third-party Ask, identify the requested app from the task or context, not
-topic mentions or generic business terms; ask if ambiguous. Match the app using
-Ask discovery's `name`/`alias` options and submit the returned `name` in `source`
-(§2), not Search metadata.
+as datasource names. Reuse discovery only for the same caller and tool. For
+third-party Ask, match the app using Ask discovery's `name`/`alias` options and
+submit the returned `name` in `source` (§2), not Search metadata.
 
 | Requested artifact | Example datasource |
 |---|---|
 | Host-owned meeting records, summaries, cloud recordings and recording transcripts | `zoom_meeting` |
 | Authorized notes and attendee-side transcripts from Zoom, third-party or in-person meetings | `zoom_my_notes` |
-| Schedules and calendar events | `zoom_meeting` (Ask); `calendar` (Search) |
+| Schedules and calendar events | `calendar` (Search only) |
 | Zoom Team Chat groups and channels | `zoom_chat_session` |
-| Zoom Team Chat message content (not messages from a connected third-party chat app) | `zoom_chat_message` |
+| Zoom Team Chat message content (not connected Slack messages) | `zoom_chat_message` |
 | Zoom Docs | `zoom_canvas` |
 | Phone call records, SMS, voicemail | `zoom_phone_call`, `zoom_phone_sms`, `zoom_phone_voicemail`, respectively |
 | Connected files and live app records | `third_party_apps` via Ask (see §2) |
@@ -89,7 +90,7 @@ request; a meeting, person or date used only as a qualifier does not add a datas
 | "Find the transcript of yesterday's design review." | `zoom_my_notes` + `zoom_meeting` | Could be an attendee-side transcript or a cloud-recording transcript; meeting context alone does not distinguish them. |
 
 For explicit requests, keep the corresponding scope: "Show tomorrow's calendar
-events" → `zoom_meeting` for Ask, `calendar` for Search; "Find Zoom Team Chat messages mentioning Atlas" → `zoom_chat_message`;
+events" → `calendar`; "Find Zoom Team Chat messages mentioning Atlas" → `zoom_chat_message`;
 "Find my notes from the design review" → `zoom_my_notes`. Resolve relative Search
 time filters using the tool's time-zone instructions.
 
@@ -101,54 +102,42 @@ has not limited the evidence to one source. The meeting/calendar pairing is Sear
 ## 2. Third-party apps
 
 `third_party_apps` covers apps connected through Zoom, in two forms: **indexed**
-(content Zoom has indexed) and **live** (API calls to the app at question time).
-Available sources vary by user and account. Treat `search_describe_capabilities`
-as the runtime source catalog, not app names mentioned in this skill or prior knowledge.
+(content Zoom has indexed) and **live** (API calls to the app at question time). Which
+apps a user can reach, and in which form, varies by user and account — only
+`search_describe_capabilities` knows.
 
 Use Ask for connected third-party content, including indexed documents, links,
 and live app records. Discover the generic Zoom tools, then discover the app's Ask
-sources; an empty search for an app-specific tool or SQL executor does not establish
-that the app is unavailable. Neither is required for this route.
+sources; an empty search for a tool named Slack, Snowflake, or SQL does not establish
+that the app is unavailable. Do not require an app-specific tool or SQL executor.
 
 **Indexed content examples**
 
 | Indexed source examples | Retrieval pattern to preserve in Ask's `query` |
 |---|---|
-| Google Drive, OneDrive, SharePoint, Box | Find, summarize, or link indexed documents and files. Preserve title, folder or path, owner, date, and requested content or link. |
-| Confluence, Website URL, S3 | Find indexed pages, articles, or files. Preserve page title, space, site, bucket, or object path when supplied. |
-| Salesforce, ServiceNow, Zendesk, Seismic, Workday | Retrieve indexed knowledge articles, reports, and other documents. Preserve the requested artifact and its context. |
-| Gmail, Outlook | Find indexed mail or threads. Preserve sender, recipient, subject, date window, and any supplied mailbox or folder. |
+| Google Drive, OneDrive, SharePoint | Find, summarize, or link indexed documents and files. Preserve title, folder or path, owner, date, and requested content or link. |
+| Confluence, Web Crawler, S3 Blob | Find or explain indexed pages, articles, and files. Preserve page title, space, site, bucket or object path when supplied. |
+| Salesforce, ServiceNow, Zendesk, Seismic, Workday | Retrieve knowledge articles, reports, and other indexed content, preserving the requested artifact and its context. An indexed document is not proof of current live record state. |
 
 **Live app/API examples**
 
-The first six rows cover existing API connectors. The next five cover the upcoming
-API rollout. Confirm live access for the requested source, including apps that are
-also available as indexed content.
-
 | Requested source | Retrieval pattern to preserve in Ask's `query` |
 |---|---|
-| Workday | Expense approvals, team time off, and employee records. Preserve ownership, team or manager scope, dates, and status constraints. |
+| Snowflake | Account counts by month and MRR band; payment amounts above a threshold in a quarter. Preserve grouping, dates, units, and requested fields. |
+| Slack | Exact messages, threads, counts, and links by channel, sender, date, or quoted text. Preserve oldest/newest ordering and requested number of messages. |
 | Salesforce | Agreement status, registration activities, subscriptions, and charges by exact ID. Preserve the requested object and related-record scope. |
 | ServiceNow | Policy or knowledge-article lookups and incident counts by priority and period. Do not expand incidents into all ticket types. |
-| Slack | Exact messages, threads, counts, and links by channel, sender, date, or quoted text. Preserve oldest/newest ordering and requested number of messages. |
+| Workday | Expense approvals, team time off, and employee records. Preserve ownership, team or manager scope, dates, and status constraints. |
 | SharePoint | A named document, its contents, or its link. Ask for the link even when the user says find, open, or list files. |
-| Snowflake | Account counts by month and MRR band; payment amounts above a threshold in a quarter. Preserve grouping, dates, units, and requested fields. |
-| Google Drive | Find or read files and list folders. Preserve file type, folder or shared drive, owner, and dates. |
-| Notion | Find pages or read databases and their records. Preserve workspace context, page or database name, and property names. |
-| HubSpot | Look up deals, contacts, companies, or tickets. Preserve record type, exact identifiers, pipeline, stage, and requested associations. |
-| Gmail | Find messages or threads. Preserve sender, recipient, subject, labels, and date constraints. |
-| Outlook | Find mail or calendar events. Preserve mailbox or calendar, sender or organizer, subject, date window, and time zone. |
 
-Both tables give examples. Use discovery to confirm availability and any operation
-metadata it provides. Indexed content does not establish the current state of a live
-record. When a provider supplies both indexed and live content, use the same Ask
-route for both.
-
-Source options may use connection-specific display names. Match discovery's `name`/`alias` options
+Both tables are examples, not an exhaustive connector list or proof of availability.
+A provider may supply indexed and live content; keep both on the same Ask route
+without requiring the user to choose a retrieval backend. Indexed source options
+may use connection-specific display names. Match discovery's `name`/`alias` options
 and submit the returned `name` unchanged, rather than hard-coding a provider name
 or internal index key. Do not assume live access from indexed availability alone.
 Keep identifiers literal, including leading zeros. Put the
-complete read-only task and its constraints in `query`; do not convert business predicates
+complete task and its constraints in `query`; do not convert business predicates
 into invented Search filters or SQL.
 
 1. Discover with `tool=ask`, match the user's app against each entry's `name` and
@@ -157,7 +146,7 @@ into invented Search filters or SQL.
 
    ```json
    {
-     "query": "<read-only task, including identifiers and constraints>",
+     "query": "<complete task, including identifiers and constraints>",
      "datasources": [{"datasource": "third_party_apps", "source": ["<discovered name>"]}]
    }
    ```
@@ -183,6 +172,7 @@ into invented Search filters or SQL.
 - For a third-party record already identified in earlier context, name it in Ask's
   `query`. Use returned citation URLs as provided. Ask for a missing link and report
   if none is returned.
+- Use this route even when a direct connector for the same app is installed.
 
 ## 3. Filters
 
@@ -271,32 +261,19 @@ omitted scope includes `zoom_chat_message`, which ignores `page_size`.
 
 ## 5. Time
 
-For the unqualified onboarding Latest choice, use §4's absolute UTC window recipe.
-The time-zone rules below apply to other requests.
-
 - Relative or local times (today, tomorrow, last week, a clock time with no offset)
   need the user's IANA zone, taken from what they said or from client context
   (`readlink /etc/localtime | sed 's|.*zoneinfo/||'` on macOS/Linux, only when the
   agent runs on the user's own machine). If it is unavailable, is `UTC` / `Etc/*`, or
   may belong to a remote host or container, ask the user and wait before calling
   `search` or `ask`; never guess. Pass it to `ask` as `user_context.timezone`.
-- When using Search, a named meeting may fall on a different local day for a distributed
-  team: search by topic first and pick the occurrence; if needed, pad the window by a day each side.
+- A named meeting may fall on a different local day for a distributed team: search by
+  topic first and pick the occurrence; if you need a window, pad it by a day each side.
 - For person- or week-scoped enumeration, query a superset window, bucket client-side,
   and say which reading of the phrase you used.
 
 ## 6. `ask` answers
 
-- Copy a self-contained, read-only request into Ask's `query` verbatim, excluding the skill
-  invocation. Do not paraphrase, translate or append questions, fields, summaries or
-  filters. Resolve only genuine references with verified context, retaining original
-  dates, constraints and requested output on every call. Pinning a candidate with
-  Search does not authorize adding questions about decisions, owners or next steps.
-- For a request that also asks for a write or another action, send only the lookup
-  or synthesis needed for that action in `query`, preserving the user's read scope
-  and content requirements. Use `zoom-flagship-mcp` for the requested action.
-  For "Summarize my recent meetings in a new Zoom Doc", send "Summarize my recent
-  meetings" to Ask and pass the result to the Zoom Doc creation tool.
 - `ask` grows with its citation count; scope it when the evidence scope is known
   and supported by discovery. Keep a broad question unscoped rather than inventing
   a scope just to reduce citations.
