@@ -4,6 +4,13 @@ All notable changes to this plugin are documented in this file.
 
 This plugin continues [zoom/zoom-plugin-claude](https://github.com/zoom/zoom-plugin-claude); entries before 2.0.0 describe that repository.
 
+## 2.1.4
+
+- reconcile V3 onboarding and flagship routing, exact link reads, Canvas confirmation, and meeting-create recovery
+- add bounded create-recovery and onboarding Latest routes to Search, preserving its existing ordinary routing and Ask safeguards
+- replace deprecated Workflow meeting search, verify occurrence identity, and label partial allocation reports
+- disclose Zoom Ask's separate model and AI Credits requirement in the README
+
 ## 2.1.3
 
 - state the default Schedule duration once, in the opening question

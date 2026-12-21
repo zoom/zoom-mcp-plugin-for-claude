@@ -12,9 +12,38 @@ and source names, and `ask` returns one synthesized, cited answer. Their descrip
 cover parameters, time zones, and filter syntax; this skill adds datasource routing
 examples and retrieval guidance. Answer retrieval questions with these three tools only.
 
+## Pending meeting-create recovery lookup
+
+Use this route only when the Flagship skill delegates a pending meeting
+create recovery. Use the same Zoom connection and the exact topic
+submitted to the create call. This lookup uses Search. The ordinary
+Ask-first, meeting/calendar pairing, and paging rules below do not apply.
+
+If capability discovery is needed, call `search_describe_capabilities`
+with `tool: search` and check support for `zoom_meeting`. Discovery
+provides metadata, not the recovery records. When supported, call
+`search` with these arguments:
+
+```json
+{
+  "query": "<exact submitted topic>",
+  "datasource_filters": [{"datasource": "zoom_meeting"}],
+  "page_size": 5
+}
+```
+
+Return the structured rows, unchanged, to the Flagship workflow for
+verification. Report empty, unavailable, or failed results to that
+workflow. Use its one-read budget. Do not broaden the query, paginate,
+retry, use Ask, perform a write, or issue a user-facing booking receipt.
+
 ## 1. Route
 
 ### Choose the tool
+
+For delegated create recovery, follow **Pending meeting-create recovery lookup**.
+For the unqualified onboarding Latest choice, follow **Onboarding: My latest meeting**.
+Those routes use Search directly. The rules below apply to ordinary requests.
 
 - **Ask first:** For native Zoom content and third-party content (§2), prefer `ask`,
   including find, list, count, open, link and synthesis requests. Before any Ask call,
@@ -174,6 +203,40 @@ into invented Search filters or SQL.
 
 ## 4. Search budget and traps
 
+### Onboarding: My latest meeting
+
+Use this recipe for the unqualified onboarding choice. A separately requested
+search, count, or date range follows the ordinary Search rules.
+
+- Reuse the caller's current discovered `zoom_meeting` fields, or discover
+  them once. Make one `search` request scoped only to `zoom_meeting`, with
+  `page_size: 5`, no text query, and absolute UTC bounds on actual
+  `meeting_end_time`. If the field is unavailable, report the lookup limitation.
+- If the host already gives a current instant, use `gte` that instant minus
+  168 hours and `lte` that instant. If the host gives only today's date, use
+  seven UTC calendar dates including today. For date D, set `gte` to midnight
+  UTC on D minus six dates and `lt` to midnight UTC on D plus one date. For
+  example, December 18 uses `gte 2026-12-12T00:00:00Z` and
+  `lt 2026-12-19T00:00:00Z`. Use the host's UTC date if available, or its
+  supplied current date as the UTC calendar label. Do not ask for the time
+  or time zone, guess an instant, or make a clock lookup just for this choice.
+  If the host supplies neither a date nor an instant, report the limitation.
+- The first `search` call spends the search budget. Do not make another Search
+  request for this choice, even if the call fails or returns no rows or a
+  continuation token. The rules below for retries and pagination apply to other
+  searches. Report failures as failures.
+- Choose the returned completed occurrence with the latest actual end time,
+  using actual start time when end times tie. Require a usable actual end time
+  and a `meeting_uuid` for that occurrence. Search order and scheduled times do
+  not establish recency. If none qualifies, explain the limitation and return
+  control to onboarding. If `has_more` is true or coverage is unknown, describe
+  the selection as a recent match from this lookup. Hand the exact occurrence
+  UUID to Flagship. Use it for the first `get_meeting_assets` read when that tool
+  is authorized and available. Use Flagship's source rules for any later reads.
+  Never substitute the title or recurring meeting number.
+
+### Other native searches
+
 This section applies to native Search; third-party retrieval follows §2. Set
 `page_size` on every Search call. For datasources that honor it, three datasources at 10
 return up to 30 records. Use explicit `datasource_filters` for bounded searches:
@@ -207,6 +270,9 @@ omitted scope includes `zoom_chat_message`, which ignores `page_size`.
   authored ones differ in `ancestors`, or have `modify_time` ≠ `create_time`.
 
 ## 5. Time
+
+For the unqualified onboarding Latest choice, use §4's absolute UTC window recipe.
+The time-zone rules below apply to other requests.
 
 - Relative or local times (today, tomorrow, last week, a clock time with no offset)
   need the user's IANA zone, taken from what they said or from client context

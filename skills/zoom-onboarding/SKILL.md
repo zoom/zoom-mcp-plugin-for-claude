@@ -41,7 +41,7 @@ If no task is specified, say:
 Offer these four choices in order:
 
 1. **Start a Meeting** — Create a Zoom meeting now and get a link to join.
-2. **Schedule a Meeting** — Set up a Zoom meeting for later and get a link to join.
+2. **Schedule a Meeting** — Set up a Zoom meeting for later.
 3. **My latest meeting** — Find a recent meeting I can access and recap it.
 4. **A sample meeting** — Show me an example using fictional content, without searching my account.
 
@@ -67,10 +67,28 @@ starts the task, not another menu. Follow a different task if requested.
 
 ## Personal content
 
-Use meeting details already supplied. Otherwise run one bounded recent
-meeting search through zoom-search. Show a short selection if needed.
+Use an exact meeting identifier already supplied when the authorized
+reader accepts it. For Latest without an identifier, check the skills
+advertised in this session before any tool call. Invoke this Zoom
+plugin's `zoom-search` entry only when its full advertised name is
+listed. References in this skill and the presence of connector tools
+do not establish that the Search skill is available.
 
-Retrieve the selected meeting's supported content. Use transcripts,
+If the Search entry is missing or its availability is unknown, do not
+invoke a skill to probe for it or call a connector or discovery tool.
+Tell the user that meeting search is unavailable here and ask for an
+exact meeting ID or supported Zoom meeting link, or offer the
+fictional sample. End the turn. When Search is available, load it by
+its full advertised name and follow **Onboarding: My latest meeting**.
+This choice authorizes one Search request for the lookup. If a selection
+or clarification is needed, use the records already returned. Start a new
+search only if the user requests one.
+
+For a meeting selected from Latest, load Flagship and pass the selected
+occurrence UUID to its authorized asset reader. If a row has no occurrence
+UUID, ask for an exact meeting locator. If coverage is partial, describe the
+result as a recent meeting found in this lookup. Retrieve the selected
+meeting's supported content. Use transcripts,
 recording transcripts, AI summaries, or My Notes as available; do not
 require My Notes. Answer the user's question, or give a concise recap
 of decisions and next actions. Ground claims in retrieved sources and
@@ -213,8 +231,10 @@ yes alone supplies no date. Reuse the other meeting details.
 Once Zoom confirms the schedule, show the confirmed title, local date
 and time with time zone, duration if known, and the participant join
 link if Zoom returned it. Finish with **Offer to add invitees**.
-If the scheduling skill or tool is unavailable,
-state the limitation and direct the user to schedule in Zoom Workplace.
+If a supported scheduling write with the flagship's execution-time check
+is unavailable, keep the details unsaved and direct the user to finish
+scheduling in Zoom Workplace. Show a join link and offer invitees only
+after verified creation.
 
 ## Offer to add invitees
 
