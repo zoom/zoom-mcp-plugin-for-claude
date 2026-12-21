@@ -7,7 +7,7 @@ This plugin continues [zoom/zoom-plugin-claude](https://github.com/zoom/zoom-plu
 ## 2.1.4
 
 - reconcile V3 onboarding and flagship routing, exact link reads, Canvas confirmation, and meeting-create recovery
-- add V3 create-recovery and onboarding Latest recipes; query both meeting and calendar sources for ordinary Search lookups, and prefer native Ask's default scope with integrated calendar data
+- add V3 create-recovery and onboarding Latest recipes; query both meeting and calendar sources for ordinary Search lookups, and prefer automatic datasource routing for all Ask requests, including third-party apps
 - replace deprecated Workflow meeting search, verify occurrence identity, and label partial allocation reports
 - disclose Zoom Ask's separate model and AI Credits requirement, and explain onboarding recap generation and AI-generated source summaries in the README
 

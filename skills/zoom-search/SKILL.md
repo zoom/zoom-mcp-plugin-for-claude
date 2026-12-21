@@ -60,17 +60,17 @@ alone do not uniquely identify a provider. Ask which source when it remains ambi
 
 ### Choose the datasources
 
-The datasource names below are routing examples, not a list of available sources.
-Discover native Search datasources with `tool=search`
-and Ask datasources with `tool=ask`; use the corresponding response's `data` keys
-as datasource names. Reuse discovery only for the same caller and tool. For
-third-party Ask, match the app using Ask discovery's `name`/`alias` options and
-submit the returned `name` in `source` (§2), not Search metadata.
+The datasource names below are routing examples. Discover Search datasources and
+filter fields with `tool=search`; use the returned `data` keys as datasource names.
+Reuse discovery only for the same caller and tool.
 
-For native Ask requests, prefer omitting `datasources` to use its default scope. When
-the user explicitly limits the evidence, use the relevant discovered Ask scopes.
-Ask's `zoom_meeting` scope includes calendar data. Third-party requests follow §2's
-explicit source-selection rules.
+For every Ask scenario, including third-party apps, prefer omitting `datasources`.
+Put the complete task, requested apps, and evidence constraints in `query`; Ask
+routes to the appropriate sources. Before calling Ask, use
+`search_describe_capabilities` with `tool=ask` and require top-level boolean
+`has_ask_tool_permission: true`. Source selection is optional. Explicit scopes,
+when used, must use discovered datasource and source names. Ask's `zoom_meeting`
+scope includes calendar data.
 
 Ordinary meeting and schedule Search lookups use both available `zoom_meeting` and
 `calendar` scopes. Build each datasource's filters from its own discovered schema.
@@ -105,22 +105,19 @@ events" → `zoom_meeting` + `calendar` for Search, or default scope for Ask; "F
 time filters using the tool's time-zone instructions.
 
 My Notes includes notes created by the user, shared with them, or moved outside the
-My Notes folder; the collection is not a creator filter. For an Ask about what was
-said, prefer its default scope. If an explicit meeting-content scope is needed, include
-`zoom_my_notes` and `zoom_meeting` when both are available and consistent with the
-user's requested evidence. The separate `calendar` scope is used only by Search.
+My Notes folder; the collection is not a creator filter. For Ask, keep the
+requested evidence constraints in `query` and let Ask select the sources.
+The separate `calendar` scope is used only by Search.
 
 ## 2. Third-party apps
 
-`third_party_apps` covers apps connected through Zoom, in two forms: **indexed**
-(content Zoom has indexed) and **live** (API calls to the app at question time). Which
-apps a user can reach, and in which form, varies by user and account — only
-`search_describe_capabilities` knows.
+`third_party_apps` covers apps connected through Zoom, including indexed content
+and live API records. Available content varies by user and account.
 
-Use Ask for connected third-party content, including indexed documents, links,
-and live app records. Discover the generic Zoom tools, then discover the app's Ask
-sources; an empty search for a tool named Slack, Snowflake, or SQL does not establish
-that the app is unavailable. Do not require an app-specific tool or SQL executor.
+Use Ask for connected third-party content, including documents, links, and live
+records. Omit `datasources` and preserve the requested app and all constraints in
+`query`. Ask handles source routing. An empty search for an app-specific tool does
+not establish that the app is unavailable.
 
 **Indexed content examples**
 
@@ -141,33 +138,22 @@ that the app is unavailable. Do not require an app-specific tool or SQL executor
 | Workday | Expense approvals, team time off, and employee records. Preserve ownership, team or manager scope, dates, and status constraints. |
 | SharePoint | A named document, its contents, or its link. Ask for the link even when the user says find, open, or list files. |
 
-Both tables are examples, not an exhaustive connector list or proof of availability.
-A provider may supply indexed and live content; keep both on the same Ask route
-without requiring the user to choose a retrieval backend. Indexed source options
-may use connection-specific display names. Match discovery's `name`/`alias` options
-and submit the returned `name` unchanged, rather than hard-coding a provider name
-or internal index key. Do not assume live access from indexed availability alone.
-Keep identifiers literal, including leading zeros. Put the
-complete task and its constraints in `query`; do not convert business predicates
-into invented Search filters or SQL.
+Both tables are examples. Keep identifiers literal, including leading zeros.
+Preserve ownership, sender, dates, status, grouping, and requested output in `query`.
+Indexed content alone does not establish the current state of a live record.
 
-1. Discover with `tool=ask`, match the user's app against each entry's `name` and
-   `alias`, and send the matching `name`s. Do not invent source values from aliases,
-   citation metadata, or hostnames. A complete request is:
+A complete Ask request can omit `datasources`:
 
-   ```json
-   {
-     "query": "<complete task, including identifiers and constraints>",
-     "datasources": [{"datasource": "third_party_apps", "source": ["<discovered name>"]}]
-   }
-   ```
+```json
+{
+  "query": "<complete task, requested app, identifiers, and constraints>"
+}
+```
 
-   `datasources` is an array of objects, not a JSON-encoded string. Do not substitute
-   a top-level `sources` parameter. For a document lookup, ask for the link.
-2. If Ask source discovery finds no matching authorized source or fails, explain
-   the limitation. Do not guess a source, diagnose disconnection from a generic
-   400, or silently broaden to the default scope.
-3. **A trailing authorization notice**, with or without citations → reported access to
+Report access limitations from the tool response. A source-discovery result alone
+does not require abandoning an Ask request that can use automatic routing.
+
+**A trailing authorization notice**, with or without citations → reported access to
    the named app is incomplete or requires authorization/reauthorization. The connector
    appends a standalone block at the end of `message.content`: the literal header
    `**Authorization Required**`, then `Please visit the links below to finish connecting it, then resend your request.`,
@@ -190,7 +176,7 @@ into invented Search filters or SQL.
 - Use top-level `query` for text matching; `match` filters return 400 even when the
   installed connector schema advertises them.
 - Reuse native Search field definitions discovered with `tool=search`.
-  For Ask source discovery, follow §2.
+  Ask selects sources automatically when `datasources` is omitted.
 - For native Search, no datasource filters by host or sender — filter returned records client-side. The
   exceptions: `calendar.organizer_email` (an email, not a name) and `created_by: "@me"`
   (the caller only).
@@ -285,15 +271,14 @@ omitted scope includes `zoom_chat_message`, which ignores `page_size`.
 
 ## 6. `ask` answers
 
-- `ask` grows with its citation count; scope it when the evidence scope is known
-  and supported by discovery. Keep a broad question unscoped rather than inventing
-  a scope just to reduce citations.
+- Prefer omitting `datasources` for every Ask scenario. Preserve the complete
+  request and its source constraints in `query` so Ask can route it.
 - `the connector's server isn't responding` on a long multi-part `ask`: split it into
-  one focused `ask` per part, with `datasources` scoped. A short `ask` may be retried
-  verbatim once. Keep the discovered source and original constraints on each retry;
-  if it still fails, stop and report the unresolved request. A timeout is not an
-  empty result or proof the app is disconnected. Do not switch third-party requests
-  to Search, drop their source scope, or retry each failure recursively.
+  one focused `ask` per part. A short `ask` may be retried verbatim once. Preserve
+  the requested apps and constraints on each retry. Retain any explicitly supplied
+  scope. If the retry fails, stop and report the unresolved request. A timeout is
+  not an empty result or proof the app is disconnected. Do not switch third-party
+  requests to Search or retry each failure recursively.
 - `ask` returning 403 (license or scope missing) is not transient: make no further
   `ask` calls in this conversation, retried or rescoped. Find the records with
   `search` and answer from them, and tell the user `ask` is unavailable to them.
@@ -302,8 +287,8 @@ omitted scope includes `zoom_chat_message`, which ignores `page_size`.
   distinct markers are exactly `1..len(citations)`, and say the mapping is positional;
   otherwise call the attribution uncertain. Drop a marker with no citation.
 - If a cited title plainly doesn't match the question, verify native content with
-  `search` before passing the answer on. For third-party content, check §2's source
-  and request focused verification through the same scoped Ask route.
+  `search` before passing the answer on. For third-party content, request focused
+  verification through Ask while retaining the requested app and constraints.
 - `citation_url` is often `""` and `citation_text` may be a bare name. For a link, run
   one targeted native `search` and cite its `link` / `file_link`; for third-party
   content, ask for the missing link as in §2. Do not invent a URL.
