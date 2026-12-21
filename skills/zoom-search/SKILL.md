@@ -47,11 +47,11 @@ retry, use Ask, perform a write, or issue a user-facing booking receipt.
   verb-based rules below.
 - For native Zoom content: meaning (what, why, summarize, status, decisions, owners) → `ask`. Records (find,
   list, count, open, link, IDs) → `search`. Torn → `ask`.
-- Calendar or schedule → `search` on `calendar` when available. `ask` has no calendar
-  scope and cannot answer reliably from calendar data.
+- Apply the same record-versus-answer rule to meetings, calendars, and schedules.
+  Ordinary meeting and schedule Search lookups query both `zoom_meeting` and `calendar`
+  when available. Ask includes calendar data within `zoom_meeting`.
 - Meaning about one specific Zoom meeting or Zoom Doc, including decisions or owners → `search`
-  to pin it (§5), then `ask` with the artifact named in `query` and the relevant
-  discovered datasource scopes (a third-party record: §2).
+  to pin it (§5), then `ask` with the artifact named in `query` (a third-party record: §2).
 
 Route by the requested artifact, not every app name in the sentence: "find my Zoom
 meetings about the Salesforce outage" requests Zoom meeting records. Use an app
@@ -67,11 +67,21 @@ as datasource names. Reuse discovery only for the same caller and tool. For
 third-party Ask, match the app using Ask discovery's `name`/`alias` options and
 submit the returned `name` in `source` (§2), not Search metadata.
 
+For native Ask requests, prefer omitting `datasources` to use its default scope. When
+the user explicitly limits the evidence, use the relevant discovered Ask scopes.
+Ask's `zoom_meeting` scope includes calendar data. Third-party requests follow §2's
+explicit source-selection rules.
+
+Ordinary meeting and schedule Search lookups use both available `zoom_meeting` and
+`calendar` scopes. Build each datasource's filters from its own discovered schema.
+Report coverage when either scope is unavailable. The onboarding Latest and pending
+create-recovery recipes below retain their single-`zoom_meeting` scope.
+
 | Requested artifact | Example datasource |
 |---|---|
-| Host-owned meeting records, summaries, cloud recordings and recording transcripts | `zoom_meeting` |
+| Host-owned meeting records, summaries, cloud recordings and recording transcripts | `zoom_meeting` + `calendar` (ordinary Search); default scope or `zoom_meeting` (Ask) |
 | Authorized notes and attendee-side transcripts from Zoom, third-party or in-person meetings | `zoom_my_notes` |
-| Schedules and calendar events | `calendar` (Search only) |
+| Schedules and calendar events | `zoom_meeting` + `calendar` (Search); default scope or `zoom_meeting` (Ask) |
 | Zoom Team Chat groups and channels | `zoom_chat_session` |
 | Zoom Team Chat message content (not connected Slack messages) | `zoom_chat_message` |
 | Zoom Docs | `zoom_canvas` |
@@ -80,8 +90,8 @@ submit the returned `name` in `source` (§2), not Search metadata.
 
 When the requested artifact could belong to either of two datasource families,
 include both available scopes in the same Search request to avoid missing relevant
-results. These pairs are optional, not required bundles. Honor an explicitly narrow
-request; a meeting, person or date used only as a qualifier does not add a datasource.
+results. The meeting/calendar pair follows the ordinary lookup rule above; other
+pairs are optional. Honor an explicitly narrow request; a meeting, person or date used only as a qualifier does not add a datasource.
 
 | Ambiguous user query | Search scopes when both are available | Why |
 |---|---|---|
@@ -90,14 +100,15 @@ request; a meeting, person or date used only as a qualifier does not add a datas
 | "Find the transcript of yesterday's design review." | `zoom_my_notes` + `zoom_meeting` | Could be an attendee-side transcript or a cloud-recording transcript; meeting context alone does not distinguish them. |
 
 For explicit requests, keep the corresponding scope: "Show tomorrow's calendar
-events" → `calendar`; "Find Zoom Team Chat messages mentioning Atlas" → `zoom_chat_message`;
+events" → `zoom_meeting` + `calendar` for Search, or default scope for Ask; "Find Zoom Team Chat messages mentioning Atlas" → `zoom_chat_message`;
 "Find my notes from the design review" → `zoom_my_notes`. Resolve relative Search
 time filters using the tool's time-zone instructions.
 
 My Notes includes notes created by the user, shared with them, or moved outside the
 My Notes folder; the collection is not a creator filter. For an Ask about what was
-said, include `zoom_my_notes` and `zoom_meeting` when both are available and the user
-has not limited the evidence to one source. The meeting/calendar pairing is Search-only.
+said, prefer its default scope. If an explicit meeting-content scope is needed, include
+`zoom_my_notes` and `zoom_meeting` when both are available and consistent with the
+user's requested evidence. The separate `calendar` scope is used only by Search.
 
 ## 2. Third-party apps
 
