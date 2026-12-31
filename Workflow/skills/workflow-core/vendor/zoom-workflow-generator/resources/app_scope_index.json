@@ -3,7 +3,7 @@
   "resolver": {
     "connector_prefix": "zm.connector_mcp.<app_key>.",
     "one_p_families": {
-      "zm.meeting.* | *get_meeting_summary | *search_meeting": "zm.meeting.meeting.meeting_nodes",
+      "zm.meeting.* | *get_meeting_summary": "zm.meeting.meeting.meeting_nodes",
       "zm.doc.* | *zoom_doc*": "zm.doc.doc.doc_nodes",
       "zm.tc.*": "zm.tc.tc.team_chat_nodes"
     }
